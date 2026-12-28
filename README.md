@@ -1184,9 +1184,9 @@ access inside that environment.
 
 The `runner` Dockerfile target in `kagent-remote-harness` builds a single
 worker image containing both Claude Code and Codex. That repository's
-GitHub Actions publish it to `ghcr.io/airohq/kagent-remote-harness/runner`.
+GitHub Actions publish it to `ghcr.io/nukindinc/kagent-remote-harness/runner`.
 On the first turn of each `serve` or `connect` invocation, the embedded container
-sandbox pulls the default `ghcr.io/airohq/kagent-remote-harness/runner:latest`,
+sandbox pulls the default `ghcr.io/nukindinc/kagent-remote-harness/runner:latest`,
 even when the tag is cached. It uses the resolved image ID for the rest of
 that invocation, including after idle timeouts. If the pull fails, the turn
 reports the error and the next turn retries. Other `--image` values use a
