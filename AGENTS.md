@@ -10,7 +10,7 @@ coding agents and people changing this repository; keep it short.
 | `cmd/nu` | The entry point: the root command and kubectl's flags. A first word that is no command goes to `internal/generic` |
 | `internal/login` | `nu login`, `nu logout`, `nu account`, `nu tenant`, `nu project`, `nu status`, `nu whoami`, the hidden `nu context`, and `nu credential`, the kubeconfig's exec plugin. `access.go` fetches an access token for another API from the same sign-in, and `lock.go` guards the token cache |
 | `internal/generic` | `list`, `get`, `describe`, `edit` and `delete` for any kind in the cluster, plus manifest-based `nu create` and `nu apply`, `nu api-resources` and `nu explain` |
-| `internal/agent` | `nu chat` for conversations and `nu agent` for resource commands. `a2a.go` holds the whole wire protocol of the agents' API, and `api.go` what other packages get of it |
+| `internal/agent` | `nu chat` for conversations and `nu agent` for resource commands. `a2a.go` uses the A2A Go SDK, `kagent.go` reads platform metadata, and `api.go` what other packages get of it |
 | `internal/session` | `nu session`: list and view the person's sessions, and cancel a running turn. It reaches the agents' API only through `internal/agent` |
 | `internal/skill` | Skill sources as `--skill` takes them, pinned to a Git commit or an image digest |
 | `internal/registry` | Public directories of skills that `nu agent skill search` asks, such as skills.sh |

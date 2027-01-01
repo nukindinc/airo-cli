@@ -68,7 +68,7 @@ The binaries are also on the [releases](https://github.com/nukindinc/nu-cli/rele
 go install github.com/nukindinc/nu-cli/cmd/nu@main
 ```
 
-**`nu` was named `airo` up to v0.39.0.** To move an installation over, remove
+**`nu` was named `airo` up to v0.40.0.** To move an installation over, remove
 the MCPs it installed, replace the binary and sign in again:
 
 ```sh
@@ -530,6 +530,26 @@ nu chat -a reviewer -r 7c9e6679-7425-40de-944b-e07fc1f90ae7
 | `-a`, `--agent` | see below | The Agent's name |
 | `-c`, `--continue` | off | Send the prompt to your last session with the agent |
 | `-r`, `--resume` | none | Send the prompt to the session with this ID |
+| `--file PATH` | none | Attach a local file to the first prompt. Repeat for more files |
+
+**Files travel with one prompt.** The CLI sends each file's contents, name
+and media type. The CLI holds the files and the encoded request in memory,
+so large attachments can exhaust available memory. The platform or agent
+may limit file sizes and formats.
+
+```sh
+nu chat --file report.pdf "Summarize this report"
+nu chat -c --file revision.pdf "What changed?"
+nu chat -r SESSION --file old.yaml --file new.yaml "Compare these settings"
+```
+
+With no prompt on a terminal, `--file` queues the file until you send your
+first message. In the styled chat, check the names above the input before
+pressing Enter. Recalling a prompt with Up restores only its text.
+Saved conversations show attachment names when the agent returns them.
+
+If an answer contains malformed JSON, chat stops reading the stream.
+Use `nu session view` with the session ID to check how the turn ended.
 
 **Without `--agent`, the cluster decides which agent answers.** `nu` takes
 the first that applies:
@@ -636,6 +656,9 @@ when the command exits, not after every turn.
 | --- | --- |
 | Enter | Sends the prompt |
 | Shift-Enter or Ctrl-J | Adds a new line; use Ctrl-J when your terminal cannot distinguish Shift-Enter |
+| Ctrl-V | Pastes copied files, a screenshot or text. Linux needs `wl-paste` on Wayland or `xclip` on X11 |
+| Ctrl-F | Attaches the path on the last line of the prompt. Type it or drag a file there first |
+| Backspace | Removes the last attachment when the input is empty |
 | Up, Down | Recalls sent prompts; Down past the newest restores your draft |
 | Esc | Asks the agent to stop the current turn; the session stays open |
 | Ctrl-C | Clears an idle draft; on an empty prompt or during a turn, explains how to leave |
@@ -1174,9 +1197,9 @@ access inside that environment.
 
 The `runner` Dockerfile target in `kagent-remote-harness` builds a single
 worker image containing both Claude Code and Codex. That repository's
-GitHub Actions publish it to `ghcr.io/airohq/kagent-remote-harness/runner`.
+GitHub Actions publish it to `ghcr.io/nukindinc/kagent-remote-harness/runner`.
 On the first turn of each `serve` or `connect` invocation, the embedded container
-sandbox pulls the default `ghcr.io/airohq/kagent-remote-harness/runner:latest`,
+sandbox pulls the default `ghcr.io/nukindinc/kagent-remote-harness/runner:latest`,
 even when the tag is cached. It uses the resolved image ID for the rest of
 that invocation, including after idle timeouts. If the pull fails, the turn
 reports the error and the next turn retries. Other `--image` values use a
@@ -1232,7 +1255,7 @@ other authorized sessions in that project run turns here.
 
 Ctrl-C stops serving and cancels an active local turn. For a durable Agent, reconnect with the
 same Tunnel and engine to reuse the workspace. See the
-[remote harness](https://github.com/airohq/kagent-remote-harness) for the
+[remote harness](https://github.com/nukindinc/kagent-remote-harness) for the
 runner settings and execution boundary.
 
 ## Session
@@ -1700,7 +1723,7 @@ for its headers. nu then records nothing and updates nothing on a switch.
 
 Required capabilities: credentials
 
-Run `nu credentialrequest list` in the selected tenant, then `nu credentialrequest setup acme-example`. Check the tenant and destination before filling in the requested fields. Passwords and keys stay hidden as you type. Repeat the command to rotate the credentials.
+Run `nu credentialrequest list` in the selected tenant, then `nu credentialrequest setup acme-example`. Check the tenant and destination before filling in the requested fields. Passwords and keys stay hidden as you type or paste: each character shows as a star, so you can see that the value arrived and how long it is. Repeat the command to rotate the credentials.
 
 For automation, pass `--from-stdin` and pipe a JSON object of field names and string values from your secret manager. The command replaces all requested fields together.
 

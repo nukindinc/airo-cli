@@ -19,7 +19,7 @@ import (
 
 // This in-cluster image forwards remote harness protocol v1. The sandbox
 // image selected by agent connect runs separately on the serving machine.
-const relayImage = "ghcr.io/airohq/kagent-remote-harness@sha256:d33654baea455df900b14282980000cb092c8616c4d7efcf11cf150b2a20c406"
+const relayImage = "ghcr.io/nukindinc/kagent-remote-harness@sha256:515ba757968acf3b504adbf223b29e4e6ca90eda598610eb6bacc6ff9b7e7f7e"
 
 func localSubstrate(ctx context.Context, c client.Client, ns string) (map[string]any, error) {
 	items, err := list(ctx, c, ns, harnesses)
