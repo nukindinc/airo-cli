@@ -14,10 +14,8 @@ import (
 	"k8s.io/cli-runtime/pkg/resource"
 )
 
-// fieldManager names the owner of the fields apply sets. It keeps the
-// CLI's earlier name: the API server stores it on every applied resource,
-// and a new name would conflict with the fields applied before.
-const fieldManager = "airo"
+// fieldManager names nu as the owner of the fields it applies.
+const fieldManager = "nu"
 
 // NewApplyCommand returns the apply command.
 func NewApplyCommand(flags *genericclioptions.ConfigFlags, checkProject func(context.Context, *genericclioptions.ConfigFlags) error) *cobra.Command {

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/airohq/kagent-remote-harness/runner/supervisor"
+	"github.com/nukindinc/kagent-remote-harness/runner/supervisor"
 	"github.com/spf13/cobra"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
