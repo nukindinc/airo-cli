@@ -22,14 +22,14 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/bearer"
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/picker"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/bearer"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/picker"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
-// An Agent with this annotation set to "true" is the one airo chat talks to
+// An Agent with this annotation set to "true" is the one nu chat talks to
 // when the project has several and --agent names none. The name is the
 // platform's, not a component's.
 const defaultAnnotation = "airohq.dev/default-agent"
@@ -41,7 +41,7 @@ const (
 	endpointKey       = "url"
 )
 
-// chatOptions are the flags of airo chat.
+// chatOptions are the flags of nu chat.
 type chatOptions struct {
 	agent  string
 	cont   bool
@@ -64,12 +64,12 @@ The prompt starts a new session. The session stays in the cluster, and
 Esc stops the turn, and Ctrl-C twice detaches: the agent works on in the
 cluster. Plain output uses one Ctrl-C to detach.
 
-Without --agent, airo takes the project's only agent, then the one with the
+Without --agent, nu takes the project's only agent, then the one with the
 annotation ` + defaultAnnotation + `: "true", then asks.`,
-		Example: `  airo chat "Why does the build fail?"      # a new session
-  airo chat -c "Fix it."                    # the same session
-  airo chat -a reviewer                     # a conversation with one agent
-  airo chat -r SESSION "And the tests?"     # a session by its ID`,
+		Example: `  nu chat "Why does the build fail?"      # a new session
+  nu chat -c "Fix it."                    # the same session
+  nu chat -a reviewer                     # a conversation with one agent
+  nu chat -r SESSION "And the tests?"     # a session by its ID`,
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Ctrl-C detaches from the session. It is not an error.
@@ -87,7 +87,7 @@ annotation ` + defaultAnnotation + `: "true", then asks.`,
 	return cmd
 }
 
-// runChat is airo chat [PROMPT]: one prompt, or a conversation on a
+// runChat is nu chat [PROMPT]: one prompt, or a conversation on a
 // terminal.
 func runChat(ctx context.Context, cmd *cobra.Command, flags *genericclioptions.ConfigFlags, o chatOptions, prompt string) (err error) {
 	cfg, err := flags.ToRESTConfig()
@@ -168,7 +168,7 @@ func runChat(ctx context.Context, cmd *cobra.Command, flags *genericclioptions.C
 	id := o.resume
 	if o.cont {
 		if id = store.get(key); id == "" {
-			return fmt.Errorf("this machine remembers no session with agent %s/%s: start one with `airo chat`, or name one with `--resume`", ns, agent)
+			return fmt.Errorf("this machine remembers no session with agent %s/%s: start one with `nu chat`, or name one with `--resume`", ns, agent)
 		}
 	}
 
@@ -260,7 +260,7 @@ func pick(ctx context.Context, c client.Client, ns, name string, ask func([]stri
 	sort.Strings(names)
 	switch {
 	case len(names) == 0:
-		return "", fmt.Errorf("project %s has no agent: make one with `airo agent create`", ns)
+		return "", fmt.Errorf("project %s has no agent: make one with `nu agent create`", ns)
 	case len(names) == 1:
 		return names[0], nil
 	}
@@ -437,7 +437,7 @@ func (s *session) turn(ctx context.Context, prompt string) error {
 		// The agent answered with a message and made no task.
 		return nil
 	case unread > 0:
-		return fmt.Errorf("the answer ended without a result, and airo could not read %d of its parts: this airo may not match the platform, update it", unread)
+		return fmt.Errorf("the answer ended without a result, and nu could not read %d of its parts: this nu may not match the platform, update it", unread)
 	case state == "":
 		return errors.New("the agents' API sent no answer")
 	}
@@ -553,7 +553,7 @@ func (s *session) left() {
 // resumeHint names this session explicitly, even if another run has since
 // changed which session --continue would choose.
 func (s *session) resumeHint() {
-	s.theme().ResumeHint(s.errOut, fmt.Sprintf("airo chat -a %s -r %s", s.agent, s.id))
+	s.theme().ResumeHint(s.errOut, fmt.Sprintf("nu chat -a %s -r %s", s.agent, s.id))
 }
 
 // theme is the terminal chat's resolved theme, or the stream's own.
@@ -647,7 +647,7 @@ func (p *plainPrinter) end() {
 	}
 }
 
-// How often airo looks at an Agent that is not ready. A variable for tests.
+// How often nu looks at an Agent that is not ready. A variable for tests.
 var readyPoll = 2 * time.Second
 
 // readiness says whether the Agent takes sessions now, and else why not. It

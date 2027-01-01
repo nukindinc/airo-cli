@@ -38,7 +38,7 @@ func TestOIDCFrom(t *testing.T) {
 	want := oidc{issuer: "https://issuer.example/", clientID: "abc"}
 	for name, args := range map[string][]string{
 		"kubelogin": {"oidc-login", "get-token", "--grant-type=device-code", "--oidc-issuer-url=https://issuer.example/", "--oidc-client-id=abc"},
-		"airo":      execUser(want, "").Exec.Args,
+		"nu":        execUser(want, "").Exec.Args,
 	} {
 		got, err := oidcFrom(&clientcmdapi.AuthInfo{Exec: &clientcmdapi.ExecConfig{Args: args}})
 		if err != nil || got != want {

@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/pflag"
 )
 
-// A short name from a CRD runs the airo command that owns the kind, as do
+// A short name from a CRD runs the nu command that owns the kind, as do
 // the kind's other names; a short name of a kind without one stays generic.
 func TestShortNamesRunTheOwningCommand(t *testing.T) {
 	discovery := http.NewServeMux()
@@ -43,19 +43,19 @@ func TestShortNamesRunTheOwningCommand(t *testing.T) {
 		want []string
 		not  string
 	}{
-		{"short name", []string{"tun", "-h"}, []string{"airo tunnel PORT|HOST:PORT", "Tunnel Commands:"}, "is a kind the cluster serves"},
-		{"short name and verb", []string{"tun", "create", "--help"}, []string{"airo tunnel create"}, "is a kind the cluster serves"},
-		{"qualified name", []string{"tunnels.tunnels.airohq.dev", "-h"}, []string{"airo tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
-		{"flags first", []string{"--project", "tun", "tun", "-h"}, []string{"airo tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
+		{"short name", []string{"tun", "-h"}, []string{"nu tunnel PORT|HOST:PORT", "Tunnel Commands:"}, "is a kind the cluster serves"},
+		{"short name and verb", []string{"tun", "create", "--help"}, []string{"nu tunnel create"}, "is a kind the cluster serves"},
+		{"qualified name", []string{"tunnels.tunnels.airohq.dev", "-h"}, []string{"nu tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
+		{"flags first", []string{"--project", "tun", "tun", "-h"}, []string{"nu tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
 		{"kind without a command", []string{"wd", "-h"}, []string{"Widget is a kind the cluster serves"}, "Tunnel Commands:"},
 		{"help names the cluster's short names", []string{"tunnel", "-h"}, []string{"Aliases:\n  tunnel, tunnels, tun\n"}, "is a kind"},
 		{"api-resources", []string{"api-resources"}, []string{
-			"NAME         SHORTNAMES   COMMAND       APIVERSION                    IN PROJECT   KIND\n",
-			"tunnels      tun          airo tunnel   tunnels.airohq.dev/v1alpha1   true         Tunnel\n",
-			"widgets      wd                         example.test/v1               true         Widget\n",
-			// An Agent of another group is not airo agent's.
-			"agents                                  example.test/v1               true         Agent\n",
-		}, "airo agent"},
+			"NAME         SHORTNAMES   COMMAND     APIVERSION                    IN PROJECT   KIND\n",
+			"tunnels      tun          nu tunnel   tunnels.airohq.dev/v1alpha1   true         Tunnel\n",
+			"widgets      wd                       example.test/v1               true         Widget\n",
+			// An Agent of another group is not nu agent's.
+			"agents                                example.test/v1               true         Agent\n",
+		}, "nu agent"},
 		{"explain completes kinds", []string{"__completeNoDesc", "explain", "wid"}, []string{"widget\n", "widgets\n"}, "tunnels"},
 		{"completion after a short name", []string{"__completeNoDesc", "tun", "cr"}, []string{"create\n"}, "is a kind"},
 	} {

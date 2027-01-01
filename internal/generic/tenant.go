@@ -215,7 +215,7 @@ func isNamespaced(raw []byte) bool {
 }
 
 // transport filters the list responses that pass it. A watch streams, and
-// passes as it came: airo's lists do not watch.
+// passes as it came: nu's lists do not watch.
 func (s *tenantScope) transport(next http.RoundTripper) http.RoundTripper {
 	return roundTripper(func(req *http.Request) (*http.Response, error) {
 		read := req.Method == http.MethodGet && req.URL.Query().Get("watch") != "true"

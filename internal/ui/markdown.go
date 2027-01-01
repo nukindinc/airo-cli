@@ -40,7 +40,7 @@ type MarkdownRenderer struct {
 	syntax  *chroma.Style
 }
 
-const syntaxThemeName = "airo-terminal"
+const syntaxThemeName = "nu-terminal"
 
 // Glamour looks syntax themes up in Chroma's global registry. Scope our entry
 // to a render so theme updates cannot leave stale colours or grow that registry.

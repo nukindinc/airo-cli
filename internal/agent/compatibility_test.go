@@ -9,7 +9,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 func formatted(item *unstructured.Unstructured, format string) *unstructured.Unstructured {

@@ -17,32 +17,32 @@ func TestHelpAndGlobalOptions(t *testing.T) {
 	}{
 		{
 			[]string{"-h"},
-			[]string{"Usage:\n  airo [resource] [verb] [options]\n", "  airo login", "  airo project list", "  airo agent list",
+			[]string{"Usage:\n  nu [resource] [verb] [options]\n", "  nu login", "  nu project list", "  nu agent list",
 				"Resource Commands:", "  agent ", "  tunnel ",
 				"Chat Commands:", "  chat ", "  session ",
 				"Authentication Commands:", "  login ", "  whoami ",
 				"Configuration Commands:", "  project ", "  status ", "  tenant ",
 				"Advanced Commands:", "  apply ", "  completion ",
-				"Other Commands:", "  help ", "  options ", "  version ", "airo options"},
+				"Other Commands:", "  help ", "  options ", "  version ", "nu options"},
 			// Like kubectl's, the root's help lists no flags.
-			[]string{"--kubeconfig", "modelconfig", "  credential ", "airo [command]\n", "Flags:", "--output", "-h, --help"},
+			[]string{"--kubeconfig", "modelconfig", "  credential ", "nu [command]\n", "Flags:", "--output", "-h, --help"},
 		},
 		{
 			[]string{"agents", "list", "-h"},
-			[]string{"airo agent list", "--all-projects", "--all-tenants", "--output", "airo options"},
+			[]string{"nu agent list", "--all-projects", "--all-tenants", "--output", "nu options"},
 			[]string{"--kubeconfig"},
 		},
 		{
 			[]string{"agent", "serve", "-h"},
 			[]string{"Basic Flags:", "--help", "--name", "--sandbox", "--turn-timeout", "-v, --verbose",
 				"Container Sandbox Flags:", "--harness", "--idle-timeout", "--image", "--workspace",
-				"Codex Harness Args:", "Default: --sandbox danger-full-access", "Codex's own sandbox is off", "-- -c model_reasoning_effort=high", "airo options", "Pass --sandbox and/or --harness with --help"},
+				"Codex Harness Args:", "Default: --sandbox danger-full-access", "Codex's own sandbox is off", "-- -c model_reasoning_effort=high", "nu options", "Pass --sandbox and/or --harness with --help"},
 			[]string{"\nFlags:\n", "--runner", "--kubeconfig", "Claude Harness Args:", "--permission-mode bypassPermissions"},
 		},
 		{
 			[]string{"agent", "connect", "-h", "--harness=claude", "--sandbox", "container"},
 			[]string{"Basic Flags:", "--sandbox", "--verbose", "Container Sandbox Flags:", "--harness", "--workspace",
-				"Claude Harness Args:", "Default: --permission-mode bypassPermissions", "Claude asks no permissions", "-- --permission-mode plan", "airo options", "Pass --sandbox and/or --harness with --help"},
+				"Claude Harness Args:", "Default: --permission-mode bypassPermissions", "Claude asks no permissions", "-- --permission-mode plan", "nu options", "Pass --sandbox and/or --harness with --help"},
 			[]string{"--name", "--runner", "--kubeconfig", "Codex Harness Args:", "--sandbox danger-full-access"},
 		},
 		{
@@ -151,20 +151,20 @@ func TestNamesComplete(t *testing.T) {
 
 // A command that creates or changes a resource with a Ready condition
 // waits for it with --wait and --timeout (DESIGN.md#flags), and so does
-// airo connection install, which starts what makes one ready. airo tunnel
+// nu connection install, which starts what makes one ready. nu tunnel
 // create always waits, for the URLs it prints, and skill commands always
 // wait. delete has kubectl's --wait, for the resource to be gone.
 func TestCreatesHaveAWait(t *testing.T) {
 	waits := map[string]bool{
-		"airo tenant create":   true,
-		"airo provider create": true, "airo provider setup": true, "airo credentialrequest setup": true,
-		"airo agent create": true, "airo agent update": true,
-		"airo connection create": true, "airo connection install": true,
-		"airo trigger create": true, "airo mcp create": true,
+		"nu tenant create":   true,
+		"nu provider create": true, "nu provider setup": true, "nu credentialrequest setup": true,
+		"nu agent create": true, "nu agent update": true,
+		"nu connection create": true, "nu connection install": true,
+		"nu trigger create": true, "nu mcp create": true,
 	}
 	var walk func(*cobra.Command)
 	walk = func(cmd *cobra.Command) {
-		deletes := cmd.Name() == "delete" || !cmd.HasParent() // airo KIND delete NAME
+		deletes := cmd.Name() == "delete" || !cmd.HasParent() // nu KIND delete NAME
 		for _, flag := range []string{"wait", "timeout"} {
 			if deletes {
 				break
@@ -184,18 +184,18 @@ func TestCreatesHaveAWait(t *testing.T) {
 // (DESIGN.md#arguments-and-flags). edit has none, as kubectl's has none.
 func TestWritesHaveADryRun(t *testing.T) {
 	writes := map[string]bool{
-		"airo agent create": true, "airo agent update": true, "airo agent serve": true,
-		"airo agent skill add": true, "airo agent skill upgrade": true, "airo agent skill remove": true,
-		"airo agent mcp add": true, "airo agent mcp remove": true,
-		"airo project create": true, "airo tunnel": true, "airo tunnel create": true,
-		"airo create": true, "airo agent delete": true, "airo project delete": true,
-		"airo tenant create": true, "airo tenant delete": true, "airo tunnel delete": true,
-		"airo provider delete": true, "airo provider create": true,
-		"airo credentialrequest delete": true,
-		"airo connection create":        true, "airo connection delete": true,
-		"airo trigger create": true, "airo trigger delete": true,
-		"airo mcp create": true, "airo mcp delete": true,
-		"airo": true, // for airo KIND delete NAME
+		"nu agent create": true, "nu agent update": true, "nu agent serve": true,
+		"nu agent skill add": true, "nu agent skill upgrade": true, "nu agent skill remove": true,
+		"nu agent mcp add": true, "nu agent mcp remove": true,
+		"nu project create": true, "nu tunnel": true, "nu tunnel create": true,
+		"nu create": true, "nu agent delete": true, "nu project delete": true,
+		"nu tenant create": true, "nu tenant delete": true, "nu tunnel delete": true,
+		"nu provider delete": true, "nu provider create": true,
+		"nu credentialrequest delete": true,
+		"nu connection create":        true, "nu connection delete": true,
+		"nu trigger create": true, "nu trigger delete": true,
+		"nu mcp create": true, "nu mcp delete": true,
+		"nu": true, // for nu KIND delete NAME
 	}
 	var walk func(*cobra.Command)
 	walk = func(cmd *cobra.Command) {
@@ -232,37 +232,37 @@ func TestGroupedNounsGroupEveryVerb(t *testing.T) {
 // basic commands name none (DESIGN.md#capabilities-and-solutions).
 func TestHelpNamesRequiredCapabilities(t *testing.T) {
 	want := map[string]string{
-		"airo provider": "agents, credentials", "airo provider create": "agents, credentials", "airo provider setup": "agents, credentials",
-		"airo credentialrequest": "credentials", "airo credentialrequest setup": "credentials",
-		"airo agent":               "agents",
-		"airo agent create":        "agents",
-		"airo agent update":        "agents",
-		"airo agent skill list":    "agents",
-		"airo agent skill add":     "agents",
-		"airo agent skill upgrade": "agents",
-		"airo agent skill remove":  "agents",
-		"airo agent mcp list":      "agents, connections, mcp",
-		"airo agent mcp add":       "agents, connections, mcp",
-		"airo agent mcp remove":    "agents, connections, mcp",
-		"airo agent serve":         "agents, tunnels, local-agents",
-		"airo agent connect":       "agents, tunnels, local-agents",
-		"airo chat":                "agents",
-		"airo session":             "agents",
-		"airo session list":        "agents",
-		"airo session view":        "agents",
-		"airo session cancel":      "agents",
-		"airo tunnel":              "tunnels",
-		"airo tunnel create":       "tunnels",
-		"airo connection":          "connections",
-		"airo connection create":   "connections",
-		"airo connection install":  "connections",
-		"airo trigger":             "agents, connections, triggers",
-		"airo trigger create":      "agents, connections, triggers",
-		"airo mcp":                 "agents, connections, mcp",
-		"airo mcp create":          "agents, connections, mcp",
-		"airo mcp install":         "agents, connections, mcp",
-		"airo mcp login":           "agents, connections, mcp",
-		"airo mcp logout":          "agents, connections, mcp",
+		"nu provider": "agents, credentials", "nu provider create": "agents, credentials", "nu provider setup": "agents, credentials",
+		"nu credentialrequest": "credentials", "nu credentialrequest setup": "credentials",
+		"nu agent":               "agents",
+		"nu agent create":        "agents",
+		"nu agent update":        "agents",
+		"nu agent skill list":    "agents",
+		"nu agent skill add":     "agents",
+		"nu agent skill upgrade": "agents",
+		"nu agent skill remove":  "agents",
+		"nu agent mcp list":      "agents, connections, mcp",
+		"nu agent mcp add":       "agents, connections, mcp",
+		"nu agent mcp remove":    "agents, connections, mcp",
+		"nu agent serve":         "agents, tunnels, local-agents",
+		"nu agent connect":       "agents, tunnels, local-agents",
+		"nu chat":                "agents",
+		"nu session":             "agents",
+		"nu session list":        "agents",
+		"nu session view":        "agents",
+		"nu session cancel":      "agents",
+		"nu tunnel":              "tunnels",
+		"nu tunnel create":       "tunnels",
+		"nu connection":          "connections",
+		"nu connection create":   "connections",
+		"nu connection install":  "connections",
+		"nu trigger":             "agents, connections, triggers",
+		"nu trigger create":      "agents, connections, triggers",
+		"nu mcp":                 "agents, connections, mcp",
+		"nu mcp create":          "agents, connections, mcp",
+		"nu mcp install":         "agents, connections, mcp",
+		"nu mcp login":           "agents, connections, mcp",
+		"nu mcp logout":          "agents, connections, mcp",
 	}
 	var walk func(*cobra.Command)
 	walk = func(cmd *cobra.Command) {
@@ -312,7 +312,7 @@ func TestAgentWithoutVerbShowsHelp(t *testing.T) {
 		if err := root.Execute(); err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(out.String(), "airo agent [command]") || !strings.Contains(out.String(), "airo chat") {
+		if !strings.Contains(out.String(), "nu agent [command]") || !strings.Contains(out.String(), "nu chat") {
 			t.Errorf("%s help: %s", noun, &out)
 		}
 	}
@@ -323,8 +323,8 @@ func TestAgentRejectsUnknownVerbs(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"agents", "unknown", "assistant"}, "airo chat"},
-		{[]string{"agent", "fix", "the", "build"}, "airo chat"},
+		{[]string{"agents", "unknown", "assistant"}, "nu chat"},
+		{[]string{"agent", "fix", "the", "build"}, "nu chat"},
 	} {
 		root := newRoot()
 		root.SetArgs(tt.args)
@@ -336,7 +336,7 @@ func TestAgentRejectsUnknownVerbs(t *testing.T) {
 }
 
 // Every noun takes its plural (DESIGN.md), also a noun inside another, such
-// as airo agent skill. A noun is a command with verbs below it.
+// as nu agent skill. A noun is a command with verbs below it.
 func TestNounsTakeThePlural(t *testing.T) {
 	root := newRoot()
 	nouns := 0
@@ -355,9 +355,9 @@ func TestNounsTakeThePlural(t *testing.T) {
 			args := append(append([]string{}, path...), plural)
 			got, _, err := root.Find(append(args, "list"))
 			if err != nil {
-				t.Errorf("airo %v list: %v", args, err)
+				t.Errorf("nu %v list: %v", args, err)
 			} else if got.Parent() != c || got.Name() != "list" {
-				t.Errorf("airo %v list ran %q, want the list of %s", args, got.CommandPath(), c.Name())
+				t.Errorf("nu %v list ran %q, want the list of %s", args, got.CommandPath(), c.Name())
 			}
 			check(c, append(append([]string{}, path...), c.Name()))
 		}

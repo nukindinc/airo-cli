@@ -1,4 +1,4 @@
-// Package trigger implements airo trigger: Triggers that send a
+// Package trigger implements nu trigger: Triggers that send a
 // Connection's events, such as mentions in Slack, to an agent in the
 // project.
 package trigger
@@ -23,17 +23,17 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/agent"
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/connection"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/agent"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/connection"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-// The kind behind airo trigger, named only here. The CLI reads it as
+// The kind behind nu trigger, named only here. The CLI reads it as
 // unstructured and uses only the fields it needs (trigger-operator API
 // v1alpha1).
 var triggerGVK = schema.GroupVersionKind{Group: "triggers.airohq.dev", Version: "v1alpha1", Kind: "Trigger"}
@@ -89,10 +89,10 @@ func NewCommand(flags *genericclioptions.ConfigFlags, tenant func() string) *cob
 		Aliases: []string{"triggers"},
 		Short:   "Manage triggers that send a connection's events to an agent",
 		Long:    "Create, list, inspect, edit or delete Triggers in the current project. A Trigger sends the events of one of the tenant's Connections, such as mentions in Slack, to an agent, and the agent's answers go back where the event came from.",
-		Example: `  airo trigger create
-  airo trigger create --connection acme-slack --agent assistant --on mention,thread,dm
-  airo trigger list
-  airo trigger describe assistant-slack-mention`,
+		Example: `  nu trigger create
+  nu trigger create --connection acme-slack --agent assistant --on mention,thread,dm
+  nu trigger list
+  nu trigger describe assistant-slack-mention`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
@@ -122,37 +122,37 @@ func newCreateCommand(flags *genericclioptions.ConfigFlags, tenant func() string
 		Long: `Create makes Triggers that send events of one of the tenant's Connections
 to an agent in the project.
 
-On a terminal, airo asks for what the flags leave out: the connection, the
+On a terminal, nu asks for what the flags leave out: the connection, the
 agent, which events, where replies go, and the name.
 
 --on chooses the events from the presets of the connection's connector, one
 Trigger for each. Slack's are mention (mentions in channels), thread (the
 rest of a thread after a mention: it joins the mention's session and starts
-none), dm (direct messages) and all; airo connector describe NAME lists a
+none), dm (direct messages) and all; nu connector describe NAME lists a
 connector's. With one preset the Trigger is named NAME; with several,
 NAME-<preset>, such as assistant-slack-mention. NAME defaults to
 <agent>-<connection without the tenant>.
 
 --filter takes a CEL expression instead, for one Trigger, and --message
 the text the agent gets. Other fields of a Trigger go in a file, for
-airo apply -f.
+nu apply -f.
 
-In scripts, give --on or --filter: airo takes no events you did not
+In scripts, give --on or --filter: nu takes no events you did not
 choose. --connection then defaults to the tenant's only connection, and
 --agent to the project's only agent or its default.
 
 The wizard then waits until the Triggers are ready, and a script with
---wait. Otherwise the command ends when the cluster has them: airo trigger
-list shows whether each is ready, and airo trigger describe NAME why not.`,
-		Example: `  airo trigger create
-  airo trigger create --connection acme-slack --agent assistant --on mention,thread,dm
-  airo trigger create helper --connection acme-slack --agent helper --on mention --reply channel
-  airo trigger create ci --connection acme-ci --agent fixer --filter 'event.type == "build.failed"'`,
+--wait. Otherwise the command ends when the cluster has them: nu trigger
+list shows whether each is ready, and nu trigger describe NAME why not.`,
+		Example: `  nu trigger create
+  nu trigger create --connection acme-slack --agent assistant --on mention,thread,dm
+  nu trigger create helper --connection acme-slack --agent helper --on mention --reply channel
+  nu trigger create ci --connection acme-ci --agent fixer --filter 'event.type == "build.failed"'`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			t := tenant()
 			if t == "" {
-				return errors.New("no tenant selected: choose one with `--tenant NAME` or `airo tenant NAME`")
+				return errors.New("no tenant selected: choose one with `--tenant NAME` or `nu tenant NAME`")
 			}
 			if o.message != "" && o.filter == "" {
 				return errors.New("`--message` goes with `--filter`: the presets of `--on` have their own messages")
@@ -163,7 +163,7 @@ list shows whether each is ready, and airo trigger describe NAME why not.`,
 			}
 			w := wizard.New(cmd, "trigger", ns)
 			if w == nil && len(o.on) == 0 && o.filter == "" {
-				return errors.New("choose the events with `--on PRESET`, such as `--on mention` for Slack, or `--filter CEL`: `airo connector describe NAME` lists a connector's presets")
+				return errors.New("choose the events with `--on PRESET`, such as `--on mention` for Slack, or `--filter CEL`: `nu connector describe NAME` lists a connector's presets")
 			}
 			name := ""
 			if len(args) == 1 {
@@ -255,7 +255,7 @@ func create(ctx context.Context, out io.Writer, c client.Client, w *wizard.Wizar
 		if err := c.Create(ctx, t); err != nil {
 			cleanup(c, created)
 			if apierrors.IsAlreadyExists(err) {
-				return fmt.Errorf("trigger %s/%s exists: pick another name, or delete it with `airo trigger delete %s`", ns, t.GetName(), t.GetName())
+				return fmt.Errorf("trigger %s/%s exists: pick another name, or delete it with `nu trigger delete %s`", ns, t.GetName(), t.GetName())
 			}
 			return needsTriggers.Explain(ns, "triggers", fmt.Errorf("create trigger %s/%s: %w", ns, t.GetName(), err))
 		}

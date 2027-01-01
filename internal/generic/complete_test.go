@@ -12,7 +12,7 @@ import (
 // kubeconfig's own exec settings are left as they are.
 func TestQuietConfig(t *testing.T) {
 	exec := &clientcmdapi.ExecConfig{
-		Command:         "airo",
+		Command:         "nu",
 		Args:            []string{"credential", "--issuer=https://issuer.example"},
 		InteractiveMode: clientcmdapi.IfAvailableExecInteractiveMode,
 	}
@@ -28,7 +28,7 @@ func TestQuietConfig(t *testing.T) {
 		t.Errorf("the original exec config changed: %+v", exec)
 	}
 
-	// Another plugin gets no airo flag, but still no terminal.
+	// Another plugin gets no nu flag, but still no terminal.
 	c = quietConfig(&rest.Config{ExecProvider: &clientcmdapi.ExecConfig{Command: "kubelogin", Args: []string{"get-token"}}})
 	if got := c.ExecProvider; len(got.Args) != 1 || got.InteractiveMode != clientcmdapi.NeverExecInteractiveMode {
 		t.Errorf("exec = %+v", got)

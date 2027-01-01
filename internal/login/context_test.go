@@ -13,13 +13,13 @@ import (
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 )
 
-// contextFixture writes a kubeconfig with the sign-ins airo and customer and
-// a local cluster's context kind, with airo as the current one.
+// contextFixture writes a kubeconfig with the sign-ins nu and customer and
+// a local cluster's context kind, with nu as the current one.
 func contextFixture(t *testing.T) (clientcmd.ConfigAccess, previousStore) {
 	t.Helper()
 	dir := t.TempDir()
 	cfg := clientcmdapi.NewConfig()
-	for _, name := range []string{"customer", "airo"} {
+	for _, name := range []string{"customer", "nu"} {
 		cfg.Clusters[name] = &clientcmdapi.Cluster{Server: "https://api.example.com"}
 		cfg.AuthInfos[name] = execUser(oidc{issuer: "https://login.example.com/", clientID: "abc", session: name}, "")
 		cfg.Contexts[name] = &clientcmdapi.Context{Cluster: name, AuthInfo: name, Namespace: name + "-default"}
@@ -27,7 +27,7 @@ func contextFixture(t *testing.T) (clientcmd.ConfigAccess, previousStore) {
 	cfg.Clusters["kind"] = &clientcmdapi.Cluster{Server: "https://127.0.0.1:6443"}
 	cfg.AuthInfos["kind"] = &clientcmdapi.AuthInfo{Token: "t"}
 	cfg.Contexts["kind"] = &clientcmdapi.Context{Cluster: "kind", AuthInfo: "kind"}
-	cfg.CurrentContext = "airo"
+	cfg.CurrentContext = "nu"
 
 	rules := &clientcmd.ClientConfigLoadingRules{ExplicitPath: filepath.Join(dir, "config")}
 	if err := clientcmd.ModifyConfig(rules, *cfg, true); err != nil {
@@ -51,11 +51,11 @@ func TestSwitchContextAndBack(t *testing.T) {
 		target, want, out string
 	}{
 		{"customer", "customer", "Switched to context customer\n  namespace: customer-default\n"},
-		{"-", "airo", "Switched to context airo\n  namespace: airo-default\n"},
+		{"-", "nu", "Switched to context nu\n  namespace: nu-default\n"},
 		{"-", "customer", "Switched to context customer\n  namespace: customer-default\n"},
-		// Nothing changes, so "-" still leads back to airo.
+		// Nothing changes, so "-" still leads back to nu.
 		{"customer", "customer", "Already in context customer\n"},
-		{"-", "airo", "Switched to context airo\n  namespace: airo-default\n"},
+		{"-", "nu", "Switched to context nu\n  namespace: nu-default\n"},
 	} {
 		var out bytes.Buffer
 		if err := switchContext(&out, access, store, step.target, nil); err != nil {
@@ -74,10 +74,10 @@ func TestSwitchContextRefuses(t *testing.T) {
 	for _, tc := range []struct {
 		name, target, want string
 	}{
-		{"an unknown name", "nope", `the kubeconfig has no context "nope": your sign-ins are airo, customer`},
-		{"a context of another cluster", "kind", `context "kind" does not sign in through the platform: your sign-ins are airo, customer`},
+		{"an unknown name", "nope", `the kubeconfig has no context "nope": your sign-ins are customer, nu`},
+		{"a context of another cluster", "kind", `context "kind" does not sign in through the platform: your sign-ins are customer, nu`},
 		{"back with nothing remembered", "-", "remembers no previous context"},
-		{"no name and nobody to ask", "", "name the context to switch to: airo, customer"},
+		{"no name and nobody to ask", "", "name the context to switch to: customer, nu"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			access, store := contextFixture(t)
@@ -85,7 +85,7 @@ func TestSwitchContextRefuses(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("error = %v, want it to contain %q", err, tc.want)
 			}
-			if got := currentContext(t, access); got != "airo" {
+			if got := currentContext(t, access); got != "nu" {
 				t.Errorf("the context is %q, want it unchanged", got)
 			}
 		})
@@ -95,8 +95,8 @@ func TestSwitchContextRefuses(t *testing.T) {
 func TestSwitchContextAsks(t *testing.T) {
 	access, store := contextFixture(t)
 	ask := func(names []string, current int) (string, error) {
-		if strings.Join(names, ",") != "airo,customer" || current != 0 {
-			t.Errorf("asked with %v and current %d, want the sign-ins with airo as the current one", names, current)
+		if strings.Join(names, ",") != "customer,nu" || current != 1 {
+			t.Errorf("asked with %v and current %d, want the sign-ins with nu as the current one", names, current)
 		}
 		return "customer", nil
 	}
@@ -130,11 +130,11 @@ func TestSwitchContextFromAnotherCluster(t *testing.T) {
 	if err := clientcmd.ModifyConfig(access, *cfg, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := switchContext(&bytes.Buffer{}, access, store, "airo", nil); err != nil {
+	if err := switchContext(&bytes.Buffer{}, access, store, "nu", nil); err != nil {
 		t.Fatal(err)
 	}
-	if got := currentContext(t, access); got != "airo" {
-		t.Errorf("the context is %q, want airo", got)
+	if got := currentContext(t, access); got != "nu" {
+		t.Errorf("the context is %q, want nu", got)
 	}
 	if got := store.get(); got != "" {
 		t.Errorf("the previous context is %q, want none", got)
@@ -148,8 +148,8 @@ func TestListContexts(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "CURRENT   NAME       NAMESPACE\n" +
-		"*         airo       airo-default\n" +
-		"          customer   customer-default\n"
+		"          customer   customer-default\n" +
+		"*         nu         nu-default\n"
 	if out.String() != want {
 		t.Errorf("list =\n%s\nwant\n%s", out.String(), want)
 	}
@@ -161,23 +161,23 @@ func TestSetContext(t *testing.T) {
 	if err := setContext(&out, access, "", platform{server: "https://api.new.example"}, "acme-web"); err != nil {
 		t.Fatal(err)
 	}
-	if want := "Set context airo\n  server:    https://api.new.example\n  namespace: acme-web\n"; out.String() != want {
+	if want := "Set context nu\n  server:    https://api.new.example\n  namespace: acme-web\n"; out.String() != want {
 		t.Errorf("the output is %q, want %q", out.String(), want)
 	}
 	cfg, err := access.GetStartingConfig()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := cfg.Clusters["airo"].Server; got != "https://api.new.example" {
+	if got := cfg.Clusters["nu"].Server; got != "https://api.new.example" {
 		t.Errorf("the server is %q", got)
 	}
-	if got := cfg.Contexts["airo"].Namespace; got != "acme-web" {
+	if got := cfg.Contexts["nu"].Namespace; got != "acme-web" {
 		t.Errorf("the namespace is %q", got)
 	}
 	if got := cfg.Clusters["customer"].Server; got != "https://api.example.com" {
 		t.Errorf("another sign-in's server changed to %q", got)
 	}
-	if o, err := oidcOf(cfg, "airo"); err != nil || o.issuer != "https://login.example.com/" || o.session != "airo" {
+	if o, err := oidcOf(cfg, "nu"); err != nil || o.issuer != "https://login.example.com/" || o.session != "nu" {
 		t.Errorf("the sign-in changed: %+v, %v", o, err)
 	}
 
@@ -194,7 +194,7 @@ func TestSetContext(t *testing.T) {
 	if o, err := oidcOf(cfg, "customer"); err != nil || o.issuer != "https://new.example/" || o.clientID != "abc" || o.session != "customer" {
 		t.Errorf("the sign-in is %+v, %v", o, err)
 	}
-	if cfg.CurrentContext != "airo" {
+	if cfg.CurrentContext != "nu" {
 		t.Errorf("the current context changed to %q", cfg.CurrentContext)
 	}
 }
@@ -205,12 +205,12 @@ func TestSetContextSaysWhoSharesTheCluster(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Contexts["customer"].Cluster = "airo"
+	cfg.Contexts["customer"].Cluster = "nu"
 	if err := clientcmd.ModifyConfig(access, *cfg, true); err != nil {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	if err := setContext(&out, access, "airo", platform{server: "https://api.new.example"}, ""); err != nil {
+	if err := setContext(&out, access, "nu", platform{server: "https://api.new.example"}, ""); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), "serves customer") {
@@ -226,7 +226,7 @@ func TestSetContextRefuses(t *testing.T) {
 	}{
 		{"nothing to set", "", platform{}, "nothing to set"},
 		{"an address that is none", "", platform{server: "api.example.com"}, "is not an address"},
-		{"an unknown name", "nope", platform{server: "https://a.example"}, `the kubeconfig has no context "nope": your sign-ins are airo, customer`},
+		{"an unknown name", "nope", platform{server: "https://a.example"}, `the kubeconfig has no context "nope": your sign-ins are customer, nu`},
 		{"a context of another cluster", "kind", platform{server: "https://a.example"}, `context "kind" does not sign in through the platform`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -255,7 +255,7 @@ func TestContextDelete(t *testing.T) {
 		wantError string
 	}{
 		{name: "inactive", args: []string{"contexts", "delete", "customer"}, deleted: "customer"},
-		{name: "active", args: []string{"ctx", "delete", "airo"}, deleted: "airo", active: true},
+		{name: "active", args: []string{"ctx", "delete", "nu"}, deleted: "nu", active: true},
 		{name: "not a sign-in", args: []string{"context", "delete", "kind"}, wantError: "does not sign in through the platform"},
 		{name: "unknown context", args: []string{"context", "delete", "missing"}, wantError: "has no context"},
 		{name: "missing name", args: []string{"context", "delete"}, wantError: "accepts 1 arg"},
@@ -267,12 +267,12 @@ func TestContextDelete(t *testing.T) {
 				t.Fatal(err)
 			}
 			// A second context uses the same cluster and credentials.
-			before.Contexts["shared"] = before.Contexts["airo"].DeepCopy()
+			before.Contexts["shared"] = before.Contexts["nu"].DeepCopy()
 			if err := clientcmd.ModifyConfig(access, *before, true); err != nil {
 				t.Fatal(err)
 			}
 			flags := genericclioptions.NewConfigFlags(true)
-			root := &cobra.Command{Use: "airo", SilenceErrors: true, SilenceUsage: true}
+			root := &cobra.Command{Use: "nu", SilenceErrors: true, SilenceUsage: true}
 			flags.AddFlags(root.PersistentFlags())
 			root.AddCommand(NewContextCommand(flags))
 			var out, stderr bytes.Buffer

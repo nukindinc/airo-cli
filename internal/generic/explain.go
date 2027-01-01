@@ -8,15 +8,15 @@ import (
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 )
 
-// NewExplainCommand uses kubectl's schema lookup and formatting with airo's
+// NewExplainCommand uses kubectl's schema lookup and formatting with nu's
 // streams and error handling.
 func NewExplainCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 	f := explain.NewExplainFlags(genericiooptions.IOStreams{})
 	cmd := &cobra.Command{
 		Use:     "explain KIND[.FIELD...]",
 		Short:   "Show the fields of a resource kind",
-		Long:    "Read a kind's field descriptions from the cluster. Run airo api-resources\nto list the available kinds.",
-		Example: "  airo explain agent\n  airo explain agent.spec.harnessRef\n  airo explain agent.spec --recursive --max-depth=2",
+		Long:    "Read a kind's field descriptions from the cluster. Run nu api-resources\nto list the available kinds.",
+		Example: "  nu explain agent\n  nu explain agent.spec.harnessRef\n  nu explain agent.spec --recursive --max-depth=2",
 		Args:    cobra.ExactArgs(1),
 		ValidArgsFunction: FirstArg(func(prefix string) []string {
 			if !PrepareCompletion(flags) {

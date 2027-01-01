@@ -117,7 +117,7 @@ func TestMCPAddListRemove(t *testing.T) {
 	// An agent without MCPs lists nothing, and says how to add one.
 	var hint bytes.Buffer
 	out.Reset()
-	if err := listMCPs(ctx, &out, &hint, c, "team", "my-agent"); err != nil || out.Len() != 0 || !strings.Contains(hint.String(), "airo agent mcp add MCP --agent my-agent") {
+	if err := listMCPs(ctx, &out, &hint, c, "team", "my-agent"); err != nil || out.Len() != 0 || !strings.Contains(hint.String(), "nu agent mcp add MCP --agent my-agent") {
 		t.Errorf("list of none = %v, %q and hint %q", err, out.String(), hint.String())
 	}
 }
@@ -168,7 +168,7 @@ func TestPickMCP(t *testing.T) {
 		t.Errorf("pick = %q, %v after asking %v", name, err, asked)
 	}
 	empty := fake.NewClientBuilder().Build()
-	if _, err := pickMCP(ctx, empty, "team", nil, nil); err == nil || !strings.Contains(err.Error(), "`airo mcp create`") {
-		t.Errorf("pick in a project without MCPs = %v, want an error that names airo mcp create", err)
+	if _, err := pickMCP(ctx, empty, "team", nil, nil); err == nil || !strings.Contains(err.Error(), "`nu mcp create`") {
+		t.Errorf("pick in a project without MCPs = %v, want an error that names nu mcp create", err)
 	}
 }

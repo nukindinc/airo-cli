@@ -1,5 +1,5 @@
 // Package registry searches public directories of skills, such as
-// skills.sh, for skills that airo agent skill add can add.
+// skills.sh, for skills that nu agent skill add can add.
 package registry
 
 import (
@@ -40,14 +40,14 @@ type Result struct {
 	Page string
 }
 
-// OnGitHub says whether the skill lives in a GitHub repository, which airo
-// can add. Others are published on a website, which airo cannot add yet.
+// OnGitHub says whether the skill lives in a GitHub repository, which nu
+// can add. Others are published on a website, which nu cannot add yet.
 func (r Result) OnGitHub() bool {
 	owner, repo, ok := strings.Cut(r.Repository, "/")
 	return ok && owner != "" && repo != "" && !strings.Contains(owner, ".") && !strings.Contains(repo, "/")
 }
 
-// Source is the skill as airo agent skill add takes it: OWNER/REPO@SKILL.
+// Source is the skill as nu agent skill add takes it: OWNER/REPO@SKILL.
 func (r Result) Source() string {
 	return r.Repository + "@" + r.Skill
 }

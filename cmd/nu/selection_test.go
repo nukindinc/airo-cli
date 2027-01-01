@@ -16,7 +16,7 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // Run through the CLI so the tests cover flag parsing, client-go's cached
@@ -90,7 +90,7 @@ func TestTenantProjectsAcrossInvocations(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg.AuthInfos["customer"].Exec = &clientcmdapi.ExecConfig{
-		APIVersion: "client.authentication.k8s.io/v1", Command: "airo",
+		APIVersion: "client.authentication.k8s.io/v1", Command: "nu",
 		Args:            []string{"credential", "--issuer=https://issuer.example", "--client-id=client"},
 		InteractiveMode: clientcmdapi.NeverExecInteractiveMode,
 	}
@@ -132,7 +132,7 @@ func TestTenantProjectsAcrossInvocations(t *testing.T) {
 		{"project edit acme-web --tenant beta", "unavailable in tenant beta", false, true},
 		{"project delete acme-web --tenant beta", "unavailable in tenant beta", false, true},
 		{"project list --tenant beta -o name", "beta-api", false, false},
-		{"project create new-first --tenant new", "airo tenant new --project new-first", false, false},
+		{"project create new-first --tenant new", "nu tenant new --project new-first", false, false},
 		{"tenant new", "Project: none", true, false},
 		{"agent list", "has no project selected", false, true},
 		{"agent skills search", "give the words to search for", false, true},
@@ -245,7 +245,7 @@ func TestNoTenantNeedsOneForProjectCommands(t *testing.T) {
 		args       []string
 		want, fail string
 	}{
-		{args: []string{"agent", "list", "--context", "admin"}, fail: "no tenant selected: choose one with `--tenant NAME` or `airo tenant NAME`"},
+		{args: []string{"agent", "list", "--context", "admin"}, fail: "no tenant selected: choose one with `--tenant NAME` or `nu tenant NAME`"},
 		{args: []string{"agent", "list", "--context", "admin", "--project", "acme-web", "-o", "name"}, want: "helper"},
 		{args: []string{"namespaces", "list", "--context", "admin", "-o", "name"}, want: "acme-web"},
 	} {

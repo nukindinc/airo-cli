@@ -16,7 +16,7 @@ func NewCreateCommand(flags *genericclioptions.ConfigFlags, checkProject func(co
 	cmd := &cobra.Command{
 		Use:     "create -f FILE",
 		Short:   "Create resources from a manifest",
-		Example: "  airo create -f agent.yaml\n  cat resources.yaml | airo create -f -",
+		Example: "  nu create -f agent.yaml\n  cat resources.yaml | nu create -f -",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			o.IOStreams = genericiooptions.IOStreams{In: cmd.InOrStdin(), Out: cmd.OutOrStdout(), ErrOut: cmd.ErrOrStderr()}

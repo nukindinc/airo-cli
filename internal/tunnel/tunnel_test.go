@@ -15,7 +15,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	"github.com/airohq/airo-cli/internal/expiry"
+	"github.com/nukindinc/nu-cli/internal/expiry"
 )
 
 func TestTarget(t *testing.T) {

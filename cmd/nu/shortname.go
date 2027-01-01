@@ -7,12 +7,12 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/airohq/airo-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/generic"
 )
 
 // newRootFor returns the root command set to run args. A first word that
-// is no command but names a kind an airo command owns runs that command:
-// the short name a CRD gives, as airo ag list for airo agent list, and the
+// is no command but names a kind a nu command owns runs that command:
+// the short name a CRD gives, as nu ag list for nu agent list, and the
 // kind's other names, such as agents.api.kagent.dev.
 func newRootFor(args []string) *cobra.Command {
 	args = expandKind(args)

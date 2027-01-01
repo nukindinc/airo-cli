@@ -1,4 +1,4 @@
-// Package tunnel implements airo tunnel: serve a Tunnel with a local port.
+// Package tunnel implements nu tunnel: serve a Tunnel with a local port.
 package tunnel
 
 import (
@@ -25,14 +25,14 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/expiry"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/expiry"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-// The kind behind airo tunnel, named only here: an Airo-owned kind is planned
+// The kind behind nu tunnel, named only here: an Nu-owned kind is planned
 // to replace it. The CLI reads it as unstructured and uses only the fields it
 // needs, so it depends on the cluster's API and on no component's Go types.
 var tunnelGVK = schema.GroupVersionKind{Group: "tunnels.airohq.dev", Version: "v1alpha1", Kind: "Tunnel"}
@@ -63,10 +63,10 @@ func NewCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 
 It creates the Tunnel when it does not exist, and deletes it again on exit.
 If the command is killed, the cluster deletes the Tunnel within about 15
-minutes. A Tunnel made with airo tunnel create is used as it is and stays.`,
-		Example: `  airo tunnel 3000                       # reachable from the cluster, with a token
-  airo tunnel 3000 --public --no-auth    # a URL on the internet for anyone, like ngrok
-  airo tunnel 3000 --name my-app         # a name you choose: my-app.<project>.<domain>`,
+minutes. A Tunnel made with nu tunnel create is used as it is and stays.`,
+		Example: `  nu tunnel 3000                       # reachable from the cluster, with a token
+  nu tunnel 3000 --public --no-auth    # a URL on the internet for anyone, like ngrok
+  nu tunnel 3000 --name my-app         # a name you choose: my-app.<project>.<domain>`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			to, port, err := target(args[0])
@@ -114,10 +114,10 @@ func newCreateCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Use:   "create [NAME]",
 		Short: "Create a Tunnel that stays until you delete it",
 		Long: `Create makes a Tunnel and leaves it in the project. Serve it with
-airo tunnel PORT --name NAME, which leaves it in place on exit.
+nu tunnel PORT --name NAME, which leaves it in place on exit.
 Omit NAME on a terminal to choose the name, visibility and authentication.`,
-		Example: `  airo tunnel create my-app --public
-  airo tunnel 3000 --name my-app`,
+		Example: `  nu tunnel create my-app --public
+  nu tunnel 3000 --name my-app`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ns, _, err := flags.ToRawKubeConfigLoader().Namespace()
@@ -230,7 +230,7 @@ func run(ctx context.Context, out io.Writer, flags *genericclioptions.ConfigFlag
 	if err != nil {
 		return err
 	}
-	// An existing Tunnel with an expiry is one a killed airo tunnel left
+	// An existing Tunnel with an expiry is one a killed nu tunnel left
 	// behind. This command serves it as its own: without a refresh the
 	// cluster would delete it while it is in use.
 	uid := t.GetUID()
@@ -310,7 +310,7 @@ func ensure(ctx context.Context, c client.Client, ns, name string, want spec) (*
 	isNoAuth := str(t, "spec", "callerAuth") == callerAuthNone
 	if (want.public != nil && *want.public != isPublic) || (want.noAuth != nil && *want.noAuth != isNoAuth) {
 		return nil, false, fmt.Errorf("tunnel %s/%s exists with `--public=%t` and `--no-auth=%t`: "+
-			"leave the flags out to use it as it is, pick another `--name`, or delete it with `airo tunnel delete %s`",
+			"leave the flags out to use it as it is, pick another `--name`, or delete it with `nu tunnel delete %s`",
 			ns, name, isPublic, isNoAuth, name)
 	}
 	return t, false, nil
@@ -355,7 +355,7 @@ func waitReady(ctx context.Context, c client.Client, t *unstructured.Unstructure
 	if errors.Is(err, context.DeadlineExceeded) {
 		// A cluster whose Tunnels differ from what this version knows.
 		if ready {
-			return fmt.Errorf("tunnel %s/%s is ready but has no status.clientURL: this airo may be too old for the cluster, update it",
+			return fmt.Errorf("tunnel %s/%s is ready but has no status.clientURL: this nu may be too old for the cluster, update it",
 				t.GetNamespace(), t.GetName())
 		}
 		if reason == "" {

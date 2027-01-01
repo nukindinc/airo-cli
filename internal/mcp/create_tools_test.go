@@ -11,8 +11,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // listingConnection is a Connection of tenant acme that lists two tools of
@@ -105,7 +105,7 @@ func TestCreateNotesAToolTheConnectionDoesNotList(t *testing.T) {
 	if err := create(t.Context(), &out, c, nil, "acme", "acme-default", "github", o); err != nil {
 		t.Fatal(err)
 	}
-	want := "  ! connection acme-github does not list get_me, delete_repo among the tools of its app. A person may still have them: see the list with `airo connection get acme-github -o yaml`\n"
+	want := "  ! connection acme-github does not list get_me, delete_repo among the tools of its app. A person may still have them: see the list with `nu connection get acme-github -o yaml`\n"
 	if !strings.Contains(out.String(), want) {
 		t.Errorf("output:\n%s\nwant the line:\n%s", &out, want)
 	}

@@ -15,7 +15,7 @@ import (
 )
 
 // AfterSwitch is called with the kubeconfig's new current context, or an
-// empty name for none, after airo login, account, tenant, context or logout
+// empty name for none, after nu login, account, tenant, context or logout
 // changed it. What follows the active account and tenant on this machine,
 // such as the MCPs installed into a local agent, hooks in here. It does
 // nothing by default.
@@ -133,7 +133,7 @@ type tokenAnswer struct {
 }
 
 // refreshFor posts a refresh to the token endpoint (RFC 6749, section 6).
-// A refusal names airo login: the refresh token has ended, or it is from
+// A refusal names nu login: the refresh token has ended, or it is from
 // before the platform let a sign-in fetch tokens for this API.
 func refreshFor(ctx context.Context, endpoint string, form url.Values) (tokenAnswer, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
@@ -164,7 +164,7 @@ func refreshFor(ctx context.Context, endpoint string, form url.Values) (tokenAns
 		if why == "" {
 			why = resp.Status
 		}
-		return tokenAnswer{}, fmt.Errorf("the identity provider refused the sign-in (%s): sign in again with `airo login`", why)
+		return tokenAnswer{}, fmt.Errorf("the identity provider refused the sign-in (%s): sign in again with `nu login`", why)
 	}
 	var answer tokenAnswer
 	if err := json.Unmarshal(body, &answer); err != nil {

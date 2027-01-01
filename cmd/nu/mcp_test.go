@@ -17,7 +17,7 @@ import (
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 )
 
-// A local agent runs airo mcp headers at each connection. It prints the
+// A local agent runs nu mcp headers at each connection. It prints the
 // header and nothing else, asks the identity provider only when the cached
 // token has ended, and never asks the cluster.
 func TestMCPHeaders(t *testing.T) {
@@ -47,14 +47,14 @@ func TestMCPHeaders(t *testing.T) {
 	}))
 	defer issuer.Close()
 
-	// The cache of the sign-in, where airo login keeps it. The path is a
-	// contract: an installed airo finds the tokens of an older one there.
+	// The cache of the sign-in, where nu login keeps it. The path is a
+	// contract: an installed nu finds the tokens of an older one there.
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		t.Fatal(err)
 	}
 	sum := sha256.Sum256([]byte(issuer.URL + "\nabc\nanna@example.com"))
-	tokens := filepath.Join(cache, "airo", "tokens-"+hex.EncodeToString(sum[:8])+".json")
+	tokens := filepath.Join(cache, "nu", "tokens-"+hex.EncodeToString(sum[:8])+".json")
 	if err := os.MkdirAll(filepath.Dir(tokens), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestMCPHeaders(t *testing.T) {
 	// Nothing listens there: the helper must not need the cluster.
 	cfg.Clusters["platform"] = &clientcmdapi.Cluster{Server: "https://127.0.0.1:1"}
 	cfg.AuthInfos["anna@example.com"] = &clientcmdapi.AuthInfo{Exec: &clientcmdapi.ExecConfig{
-		APIVersion: "client.authentication.k8s.io/v1", Command: "airo", InteractiveMode: clientcmdapi.IfAvailableExecInteractiveMode,
+		APIVersion: "client.authentication.k8s.io/v1", Command: "nu", InteractiveMode: clientcmdapi.IfAvailableExecInteractiveMode,
 		Args: []string{"credential", "--issuer=" + issuer.URL, "--client-id=abc", "--session=anna@example.com"},
 	}}
 	cfg.AuthInfos["static"] = &clientcmdapi.AuthInfo{Token: "static-token"}
@@ -109,7 +109,7 @@ func TestMCPHeaders(t *testing.T) {
 		args []string
 		want string
 	}{
-		"refused":         {[]string{"--context", "acme", "--audience", "https://other.example.com/"}, "`airo login`"},
+		"refused":         {[]string{"--context", "acme", "--audience", "https://other.example.com/"}, "`nu login`"},
 		"no sign-in":      {[]string{"--context", "other", "--audience", "https://mcp.example.com/"}, "does not sign in through the platform"},
 		"unknown context": {[]string{"--context", "gone", "--audience", "https://mcp.example.com/"}, "no context"},
 		"no audience":     {[]string{"--context", "acme"}, "audience"},

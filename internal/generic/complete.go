@@ -27,7 +27,7 @@ import (
 const CompletionTimeout = 5 * time.Second
 
 // NoSignInFlag is the exec plugin's flag that makes it fail rather than
-// start a sign-in. A completion adds it to airo credential.
+// start a sign-in. A completion adds it to nu credential.
 const NoSignInFlag = "--no-sign-in"
 
 // completionScope chooses the context and project a completion lists in,
@@ -64,7 +64,7 @@ func quietConfig(c *rest.Config) *rest.Config {
 	if e := c.ExecProvider; e != nil {
 		e = e.DeepCopy()
 		e.InteractiveMode = clientcmdapi.NeverExecInteractiveMode
-		if e.Command == "airo" && !slices.Contains(e.Args, NoSignInFlag) {
+		if e.Command == "nu" && !slices.Contains(e.Args, NoSignInFlag) {
 			e.Args = append(e.Args, NoSignInFlag)
 		}
 		c.ExecProvider = e
@@ -158,7 +158,7 @@ func CompleteFlag(cmd *cobra.Command, name string, list func(prefix string) []st
 // verbs are the verbs every kind has, as the root command takes them.
 var verbs = []string{"list", "get", "describe", "edit", "delete"}
 
-// completeKindWords completes airo KIND VERB NAME for kinds without a
+// completeKindWords completes nu KIND VERB NAME for kinds without a
 // command of their own: the kinds, then the verbs, then the names.
 func completeKindWords(flags *genericclioptions.ConfigFlags) cobra.CompletionFunc {
 	return func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
@@ -175,7 +175,7 @@ func completeKindWords(flags *genericclioptions.ConfigFlags) cobra.CompletionFun
 }
 
 // kinds lists the plural names of the kinds the cluster lists, as kubectl
-// api-resources does, without the ones an airo command already names. A
+// api-resources does, without the ones a nu command already names. A
 // plural that two groups serve is offered as resource.group.
 func kinds(root *cobra.Command, flags *genericclioptions.ConfigFlags, prefix string) []string {
 	if !PrepareCompletion(flags) {

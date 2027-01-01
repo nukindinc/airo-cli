@@ -15,8 +15,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/myaccount"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/myaccount"
 )
 
 const (
@@ -110,13 +110,13 @@ func (a *agent) Remove(_ context.Context, name string) error {
 }
 
 // testSession is a session in project acme-default of the context acme,
-// with a state file and an airo binary of the test's own.
+// with a state file and a nu binary of the test's own.
 func testSession(t *testing.T, p *people, a *agent, objs ...client.Object) (*session, *bytes.Buffer, *bytes.Buffer) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "airo", "mcp.json")
+	path := filepath.Join(t.TempDir(), "nu", "mcp.json")
 	oldPath, oldExe := statePath, executable
 	statePath = func() (string, error) { return path, nil }
-	executable = func() (string, error) { return "/opt/airo/bin/airo", nil }
+	executable = func() (string, error) { return "/opt/nu/bin/nu", nil }
 	t.Cleanup(func() { statePath, executable = oldPath, oldExe })
 	var out, errOut bytes.Buffer
 	s := &session{
@@ -164,14 +164,14 @@ func TestCreate(t *testing.T) {
 		"  connection: acme-github\n" +
 		"  tools:      list_issues, get_issue\n" +
 		"Install it into Claude Code on this machine with:\n" +
-		"airo mcp install github-issues\n"
+		"nu mcp install github-issues\n"
 	if out.String() != want {
 		t.Errorf("output:\n%s\nwant:\n%s", &out, want)
 	}
 
 	// The same name again names the way out.
 	err := create(t.Context(), io.Discard, c, nil, "acme", "acme-default", "github-issues", o)
-	if err == nil || !strings.Contains(err.Error(), "`airo mcp delete github-issues`") {
+	if err == nil || !strings.Contains(err.Error(), "`nu mcp delete github-issues`") {
 		t.Errorf("create again = %v", err)
 	}
 }
@@ -293,10 +293,10 @@ func TestLoginAndLogout(t *testing.T) {
 
 	// An MCP that is not ready does not say which service to link.
 	pending, _ := s.get(t.Context(), "pending")
-	if _, err := s.link(t.Context(), pending); err == nil || !strings.Contains(err.Error(), "`airo mcp describe pending`") {
+	if _, err := s.link(t.Context(), pending); err == nil || !strings.Contains(err.Error(), "`nu mcp describe pending`") {
 		t.Errorf("link of an MCP that is not ready = %v", err)
 	}
-	if _, err := s.get(t.Context(), "missing"); err == nil || !strings.Contains(err.Error(), "`airo mcp list`") {
+	if _, err := s.get(t.Context(), "missing"); err == nil || !strings.Contains(err.Error(), "`nu mcp list`") {
 		t.Errorf("get of a missing MCP = %v", err)
 	}
 }
@@ -330,7 +330,7 @@ func TestInstall(t *testing.T) {
 	want := map[string]string{
 		"type":          "http",
 		"url":           testURL,
-		"headersHelper": "/opt/airo/bin/airo mcp headers --context acme --audience " + testAudience,
+		"headersHelper": "/opt/nu/bin/nu mcp headers --context acme --audience " + testAudience,
 	}
 	if fmt.Sprint(def) != fmt.Sprint(want) {
 		t.Errorf("definition = %v, want %v", def, want)
@@ -340,7 +340,7 @@ func TestInstall(t *testing.T) {
 		t.Errorf("state entry = %+v", e)
 	}
 
-	// Installing again replaces airo's own entry, and links nothing.
+	// Installing again replaces nu's own entry, and links nothing.
 	p.calls, a.calls = nil, nil
 	if err := s.install(t.Context(), "github-issues"); err != nil {
 		t.Fatal(err)
@@ -401,7 +401,7 @@ func TestInstallWithoutTheAgent(t *testing.T) {
 		t.Errorf("stderr: %s", errOut)
 	}
 	if n := len(stateOf(t).Installed); n != 0 {
-		t.Errorf("%d state entries, want none: airo added nothing", n)
+		t.Errorf("%d state entries, want none: nu added nothing", n)
 	}
 }
 
@@ -438,7 +438,7 @@ func TestUninstall(t *testing.T) {
 		t.Errorf("servers = %v, state = %+v", a.servers, stateOf(t).Installed)
 	}
 
-	// What airo did not install is not airo's to remove.
+	// What nu did not install is not nu's to remove.
 	a.calls = nil
 	if removed, err := s.uninstall(t.Context(), "mine"); err != nil || removed {
 		t.Errorf("uninstall of the person's own entry = %t, %v", removed, err)
@@ -448,7 +448,7 @@ func TestUninstall(t *testing.T) {
 	}
 }
 
-// A switch of the account or the tenant removes the entries airo added for
+// A switch of the account or the tenant removes the entries nu added for
 // the others and adds those recorded for the new one.
 func TestFollow(t *testing.T) {
 	a := &agent{servers: map[string]string{"mine": "{}", "github-issues": "acme's"}}
@@ -487,7 +487,7 @@ func TestFollow(t *testing.T) {
 		t.Errorf("follow again = %v, agent calls %v", err, a.calls)
 	}
 
-	// Signed out of every account: airo's entries leave, the others stay.
+	// Signed out of every account: nu's entries leave, the others stay.
 	if err := follow(t.Context(), &notes, saved, a, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -509,7 +509,7 @@ func TestFollowWithoutTheAgent(t *testing.T) {
 
 func TestShellQuote(t *testing.T) {
 	for word, want := range map[string]string{
-		"/opt/airo/bin/airo":       "/opt/airo/bin/airo",
+		"/opt/nu/bin/nu":           "/opt/nu/bin/nu",
 		"acme@anna@example.com":    "acme@anna@example.com",
 		"https://mcp.example.com/": "https://mcp.example.com/",
 		"my config":                "'my config'",

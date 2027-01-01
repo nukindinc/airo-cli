@@ -18,10 +18,10 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 var requests = schema.GroupVersionResource{Group: "credentials.airohq.dev", Version: "v1alpha1", Resource: "credentialrequests"}
@@ -59,12 +59,12 @@ func NewCommand(flags *genericclioptions.ConfigFlags, tenant func() string) *cob
 			showDestination(out, r)
 			err = submit(c, d, r, stdin)
 			if !stdin && (wizard.Canceled(err) || errors.Is(err, context.Canceled)) {
-				ui.Next(out, "Resume setup with:", "airo credentialrequest setup "+r.GetName())
+				ui.Next(out, "Resume setup with:", "nu credentialrequest setup "+r.GetName())
 				return nil
 			}
 			if err == nil {
 				fmt.Fprintln(c.OutOrStdout(), ui.NewStyles(c.OutOrStdout()).Succeeded("Credentials stored"))
-				return waiting.Wait(ctx, out, d, wizard.WithHeader(c, ""), await.Kind{Noun: "credentialrequest", Resume: "airo credentialrequest setup " + r.GetName(), Refused: []string{"SecretConflict"}}, r)
+				return waiting.Wait(ctx, out, d, wizard.WithHeader(c, ""), await.Kind{Noun: "credentialrequest", Resume: "nu credentialrequest setup " + r.GetName(), Refused: []string{"SecretConflict"}}, r)
 			}
 			return err
 		}}

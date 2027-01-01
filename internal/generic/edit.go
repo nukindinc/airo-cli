@@ -11,9 +11,9 @@ import (
 	"k8s.io/kubectl/pkg/cmd/util/editor"
 )
 
-// editFieldManager names airo as the owner of the fields an edit changes,
+// editFieldManager names nu as the owner of the fields an edit changes,
 // as kubectl edit names itself kubectl-edit.
-const editFieldManager = "airo-edit"
+const editFieldManager = "nu-edit"
 
 // NewEditCommand edits one named resource in the person's editor.
 func NewEditCommand(flags *genericclioptions.ConfigFlags, resource string) *cobra.Command {
@@ -21,9 +21,9 @@ func NewEditCommand(flags *genericclioptions.ConfigFlags, resource string) *cobr
 		Use:   "edit NAME",
 		Short: "Edit one named resource in your editor",
 		Long:  editLong,
-		Example: fmt.Sprintf(`  airo %[1]s edit NAME
-  airo %[1]s edit NAME -o json
-  EDITOR=nano airo %[1]s edit NAME`, resource),
+		Example: fmt.Sprintf(`  nu %[1]s edit NAME
+  nu %[1]s edit NAME -o json
+  EDITOR=nano nu %[1]s edit NAME`, resource),
 		Args: cobra.ExactArgs(1),
 
 		ValidArgsFunction: FirstArg(Names(flags, resource, nil)),
@@ -41,7 +41,7 @@ does. Closing the editor without changes changes nothing. When the cluster
 refuses a change, the editor opens again with the reason at the top. If the
 resource changed meanwhile, the changes stay in a file to apply later.`
 
-// editRunner runs kubectl's own edit, so that airo edits as kubectl does.
+// editRunner runs kubectl's own edit, so that nu edits as kubectl does.
 func editRunner(cmd *cobra.Command, flags *genericclioptions.ConfigFlags) func(string, string) error {
 	o := editor.NewEditOptions(editor.NormalEditMode, genericiooptions.IOStreams{})
 	cmdutil.AddValidateFlags(cmd)

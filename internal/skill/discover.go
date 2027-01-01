@@ -20,7 +20,7 @@ import (
 
 // A skill's name is found as npx skills finds it (github.com/vercel-labs/
 // skills, src/skills.ts, 2026-11): the name in the frontmatter of a
-// directory's SKILL.md, compared without case, then as a slug. airo reads a
+// directory's SKILL.md, compared without case, then as a slug. nu reads a
 // GitHub repository's files through GitHub's REST API v3 (git trees) and
 // raw.githubusercontent.com, without credentials, as the cluster fetches.
 const (
@@ -142,7 +142,7 @@ func (r Resolver) locate(ctx context.Context, p Pinned) (Pinned, error) {
 func (r Resolver) Skills(ctx context.Context, s Skill) (Pinned, []Found, error) {
 	owner, repo, ok := githubRepo(s.Git)
 	if !ok {
-		return Pinned{}, nil, errors.New("airo lists the skills only of a GitHub repository")
+		return Pinned{}, nil, errors.New("nu lists the skills only of a GitHub repository")
 	}
 	p, err := r.pinGit(ctx, s)
 	if err != nil {
@@ -317,7 +317,7 @@ func (r Resolver) skillDirs(ctx context.Context, owner, repo, commit, dir string
 	defer resp.Body.Close()
 	switch {
 	case resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusTooManyRequests:
-		return nil, false, fmt.Errorf("GitHub limits how often airo may list a repository's files without signing in: try again later, or give the skill's directory, such as `https://github.com/%s/%s/tree/main/PATH`", owner, repo)
+		return nil, false, fmt.Errorf("GitHub limits how often nu may list a repository's files without signing in: try again later, or give the skill's directory, such as `https://github.com/%s/%s/tree/main/PATH`", owner, repo)
 	case resp.StatusCode != http.StatusOK:
 		return nil, false, fmt.Errorf("list the files of github.com/%s/%s: %s", owner, repo, resp.Status)
 	}

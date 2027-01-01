@@ -1,4 +1,4 @@
-// Command airo is the CLI of the Airo platform. Each command reads and writes
+// Command nu is the CLI of the Nu platform. Each command reads and writes
 // Kubernetes resources as the kubeconfig's identity, like kubectl, and holds
 // no state of its own. DESIGN.md has the grammar.
 package main
@@ -12,16 +12,16 @@ import (
 	"github.com/spf13/pflag"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 
-	"github.com/airohq/airo-cli/internal/agent"
-	"github.com/airohq/airo-cli/internal/connection"
-	"github.com/airohq/airo-cli/internal/credentials"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/login"
-	"github.com/airohq/airo-cli/internal/mcp"
-	"github.com/airohq/airo-cli/internal/session"
-	"github.com/airohq/airo-cli/internal/trigger"
-	"github.com/airohq/airo-cli/internal/tunnel"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/agent"
+	"github.com/nukindinc/nu-cli/internal/connection"
+	"github.com/nukindinc/nu-cli/internal/credentials"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/login"
+	"github.com/nukindinc/nu-cli/internal/mcp"
+	"github.com/nukindinc/nu-cli/internal/session"
+	"github.com/nukindinc/nu-cli/internal/trigger"
+	"github.com/nukindinc/nu-cli/internal/tunnel"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // version is set at build time for a release (.goreleaser.yaml).
@@ -36,36 +36,36 @@ func main() {
 	}
 }
 
-// newRoot returns the airo command with every command below it.
+// newRoot returns the nu command with every command below it.
 func newRoot() *cobra.Command {
 	root, _ := build()
 	return root
 }
 
-// build returns the airo command and the kubeconfig flags its commands use.
+// build returns the nu command and the kubeconfig flags its commands use.
 func build() (*cobra.Command, *genericclioptions.ConfigFlags) {
 	// Scope is resolved before constructing the resource client.
 	flags := genericclioptions.NewConfigFlags(false)
 	root := &cobra.Command{
-		Use:   "airo [resource] [verb] [options]",
-		Short: "Work with the Airo platform from your machine",
-		Long: `Work with the Airo platform from your machine.
+		Use:   "nu [resource] [verb] [options]",
+		Short: "Work with the Nu platform from your machine",
+		Long: `Work with the Nu platform from your machine.
 
 Use a resource's singular or plural name, or the short name the cluster
-gives it: airo api-resources lists them. Every resource kind in the cluster
+gives it: nu api-resources lists them. Every resource kind in the cluster
 supports list, get, describe, edit and delete.`,
-		Example: `  airo login                     # See 'airo login -h' for first-time setup
-  airo project list              # List projects in your tenant
-  airo agent list                # List agents in the current project
-  airo agent get my-agent        # Inspect an agent from the list
-  airo chat                      # Chat with the default agent`,
+		Example: `  nu login                     # See 'nu login -h' for first-time setup
+  nu project list              # List projects in your tenant
+  nu agent list                # List agents in the current project
+  nu agent get my-agent        # Inspect an agent from the list
+  nu chat                      # Chat with the default agent`,
 		Version:      buildVersion(),
 		SilenceUsage: true,
 		// main prints the error, styled as DESIGN.md#errors says.
 		SilenceErrors: true,
 	}
 	var selection login.Selection
-	// kubectl's --namespace and --user keep working under airo's names.
+	// kubectl's --namespace and --user keep working under nu's names.
 	root.SetGlobalNormalizationFunc(func(_ *pflag.FlagSet, name string) pflag.NormalizedName {
 		switch name {
 		case "namespace":
@@ -79,9 +79,9 @@ supports list, get, describe, edit and delete.`,
 	})
 	flags.AddFlags(root.PersistentFlags())
 	root.PersistentFlags().Lookup("project").Usage = "project for this command"
-	root.PersistentFlags().Lookup("account").Usage = "account for this command, as airo account lists them"
+	root.PersistentFlags().Lookup("account").Usage = "account for this command, as nu account lists them"
 	root.PersistentFlags().StringVar(&selection.Tenant, "tenant", "", "tenant for this command")
-	// kubectl's names for what airo calls the tenant and the platform.
+	// kubectl's names for what nu calls the tenant and the platform.
 	_ = root.PersistentFlags().MarkHidden("context")
 	_ = root.PersistentFlags().MarkHidden("cluster")
 	root.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
@@ -130,10 +130,10 @@ supports list, get, describe, edit and delete.`,
 		newOptionsCommand(),
 		&cobra.Command{
 			Use:   "version",
-			Short: "Print airo's version",
+			Short: "Print nu's version",
 			Args:  cobra.NoArgs,
 			Run: func(cmd *cobra.Command, _ []string) {
-				fmt.Fprintln(cmd.OutOrStdout(), "airo version "+buildVersion())
+				fmt.Fprintln(cmd.OutOrStdout(), "nu version "+buildVersion())
 			},
 		},
 	)

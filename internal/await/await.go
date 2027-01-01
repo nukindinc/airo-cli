@@ -17,9 +17,9 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // DefaultTimeout is --timeout's default: long enough for an Agent's image.
@@ -98,7 +98,7 @@ type State struct {
 
 // Kind is what a command knows of its kind's Ready reasons.
 type Kind struct {
-	// Noun is the kind's word in airo, such as trigger.
+	// Noun is the kind's word in nu, such as trigger.
 	Noun string
 	// Resume is the command to continue an interrupted setup.
 	Resume string
@@ -177,7 +177,7 @@ func (o *Options) Wait(ctx context.Context, out io.Writer, c client.Client, w *w
 		err = poll(waiting, func(string) {})
 	}
 	name := k.Noun + " " + nameOf(at)
-	describe := fmt.Sprintf("airo %s describe %s", k.Noun, at.GetName())
+	describe := fmt.Sprintf("nu %s describe %s", k.Noun, at.GetName())
 	stays := "It stays: see why with " + ui.Code(describe)
 	styles := ui.NewStyles(out)
 	notReady := func() error {

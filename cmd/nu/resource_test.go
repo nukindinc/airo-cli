@@ -15,8 +15,8 @@ import (
 
 const testResourceAPI = "/apis/example.test/v1"
 
-// A kind without a command of its own shows its verbs, as airo agent does,
-// not the help of airo.
+// A kind without a command of its own shows its verbs, as nu agent does,
+// not the help of nu.
 func TestKindHelp(t *testing.T) {
 	discovery := resourceDiscovery()
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -35,10 +35,10 @@ func TestKindHelp(t *testing.T) {
 		want []string
 		not  string
 	}{
-		{"kind", []string{"wd", "-h"}, []string{"Widget is a kind the cluster serves (example.test/v1 widgets)", "airo wd [command]", "edit        Edit one named resource", "Aliases:\n  wd, widget, widgets"}, "Resource Commands:"},
-		{"no verb", []string{"widgets"}, []string{"airo widgets [command]", "delete      Delete one named resource"}, "Resource Commands:"},
-		{"verb", []string{"widgets", "list", "--help"}, []string{"airo widgets list [flags]", "--all-projects"}, "Available Commands:"},
-		{"unknown word", []string{"gizmo", "-h"}, []string{`"gizmo" is not an airo command or a kind`, "Resource Commands:"}, "airo gizmo [command]"},
+		{"kind", []string{"wd", "-h"}, []string{"Widget is a kind the cluster serves (example.test/v1 widgets)", "nu wd [command]", "edit        Edit one named resource", "Aliases:\n  wd, widget, widgets"}, "Resource Commands:"},
+		{"no verb", []string{"widgets"}, []string{"nu widgets [command]", "delete      Delete one named resource"}, "Resource Commands:"},
+		{"verb", []string{"widgets", "list", "--help"}, []string{"nu widgets list [flags]", "--all-projects"}, "Available Commands:"},
+		{"unknown word", []string{"gizmo", "-h"}, []string{`"gizmo" is not a nu command or a kind`, "Resource Commands:"}, "nu gizmo [command]"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			root := newRoot()
@@ -79,7 +79,7 @@ func resourceDiscovery() *http.ServeMux {
 	return discovery
 }
 
-// The API adds a kind and its short name, serves a built-in Airo noun from
+// The API adds a kind and its short name, serves a built-in Nu noun from
 // another group, and supplies a column the CLI cannot know.
 func TestResourceReads(t *testing.T) {
 	const api = testResourceAPI

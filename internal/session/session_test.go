@@ -18,7 +18,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/agent"
+	"github.com/nukindinc/nu-cli/internal/agent"
 )
 
 func TestMain(m *testing.M) {
@@ -295,7 +295,7 @@ State: failed, last active 59m ago
 	if out.String() != want {
 		t.Errorf("view =\n%s\nwant\n%s", out.String(), want)
 	}
-	if got, want := errOut.String(), "\nResume this session with:\nairo chat -a reviewer -r s1\n"; got != want {
+	if got, want := errOut.String(), "\nResume this session with:\nnu chat -a reviewer -r s1\n"; got != want {
 		t.Errorf("hint = %q, want %q", got, want)
 	}
 	asked := seen.of("reviewer", "ListTasks")
@@ -382,7 +382,7 @@ func TestViewOfASessionNobodyHas(t *testing.T) {
 
 	api, _ = project(t, map[string]func(call) string{"reviewer": reviewer, "coder": coder})
 	err = view(ctx, io.Discard, io.Discard, api, options{}, "s9", now)
-	if err == nil || !strings.Contains(err.Error(), "no session s9 of yours with project team: see yours with `airo session list`") {
+	if err == nil || !strings.Contains(err.Error(), "no session s9 of yours with project team: see yours with `nu session list`") {
 		t.Errorf("unknown session: %v", err)
 	}
 	invalid := func(call) string { return rpcError(-32600, "Session identifier is invalid") }
@@ -406,7 +406,7 @@ func TestCancelStopsTheRunningTurn(t *testing.T) {
 	if out.String() != want {
 		t.Errorf("cancel =\n%s\nwant\n%s", out.String(), want)
 	}
-	if got, want := errOut.String(), "\nThe session stays.\nResume this session with:\nairo chat -a coder -r s3\n"; got != want {
+	if got, want := errOut.String(), "\nThe session stays.\nResume this session with:\nnu chat -a coder -r s3\n"; got != want {
 		t.Errorf("hint = %q, want %q", got, want)
 	}
 	canceled := seen.of("coder", "CancelTask")

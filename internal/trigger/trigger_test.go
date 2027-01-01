@@ -13,9 +13,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 func init() {
@@ -144,7 +144,7 @@ func TestCreateInScript(t *testing.T) {
 	}
 }
 
-// A script chooses the events itself: airo takes none by default.
+// A script chooses the events itself: nu takes none by default.
 func TestCreateInScriptNeedsEvents(t *testing.T) {
 	c := cluster(readyTrue, slackConnection("acme", "acme-slack"), agentObject("assistant"))
 	err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "acme-web", "", options{})
@@ -228,7 +228,7 @@ func TestCreateExistingCleansUp(t *testing.T) {
 	existing := object("triggers.airohq.dev/v1alpha1", "Trigger", "acme-web", "a-thread")
 	c := cluster(readyTrue, slackConnection("acme", "acme-slack"), agentObject("assistant"), existing)
 	err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "acme-web", "a", options{on: []string{"mention", "thread"}})
-	if err == nil || !strings.Contains(err.Error(), "airo trigger delete a-thread") {
+	if err == nil || !strings.Contains(err.Error(), "nu trigger delete a-thread") {
 		t.Fatalf("err = %v", err)
 	}
 	tr := object("triggers.airohq.dev/v1alpha1", "Trigger", "acme-web", "a-mention")
@@ -304,7 +304,7 @@ func TestCreateWaitRefused(t *testing.T) {
 	c := cluster(invalid, slackConnection("acme", "acme-slack"), agentObject("assistant"))
 	o := options{filter: "evnt.type == 1", wait: await.For(time.Second)}
 	err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "acme-web", "a", o)
-	if err == nil || err.Error() != "trigger acme-web/a cannot become ready: filter: undeclared reference to 'evnt'. It stays: see why with `airo trigger describe a`" {
+	if err == nil || err.Error() != "trigger acme-web/a cannot become ready: filter: undeclared reference to 'evnt'. It stays: see why with `nu trigger describe a`" {
 		t.Fatalf("err = %v", err)
 	}
 	trigger(t, c, "a")

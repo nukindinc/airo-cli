@@ -12,13 +12,13 @@ import (
 // A marked command keeps its backticks in plain output, and on a terminal
 // takes the Command role in their place.
 func TestMessageMarksCommands(t *testing.T) {
-	const text = "delete it with `airo trigger delete a`, or pick another `--name`"
+	const text = "delete it with `nu trigger delete a`, or pick another `--name`"
 	if got := (Styles{}).Message(text); got != text {
 		t.Errorf("plain message = %q, want it unchanged", got)
 	}
 	styled := Palette{Profile: colorprofile.ANSI}.Styles()
 	got := styled.Message(text)
-	if want := "delete it with airo trigger delete a, or pick another --name"; ansi.Strip(got) != want {
+	if want := "delete it with nu trigger delete a, or pick another --name"; ansi.Strip(got) != want {
 		t.Errorf("styled message reads %q, want %q", ansi.Strip(got), want)
 	}
 	if got == ansi.Strip(got) {
@@ -34,22 +34,22 @@ func TestMessageMarksCommands(t *testing.T) {
 // The command the person runs next stands alone on the last line.
 func TestNextPutsTheCommandOnItsOwnLine(t *testing.T) {
 	var out bytes.Buffer
-	Next(&out, "It works once it is ready. See why with:", "airo connection describe acme-slack")
-	if want := "It works once it is ready. See why with:\nairo connection describe acme-slack\n"; out.String() != want {
+	Next(&out, "It works once it is ready. See why with:", "nu connection describe acme-slack")
+	if want := "It works once it is ready. See why with:\nnu connection describe acme-slack\n"; out.String() != want {
 		t.Errorf("Next wrote %q, want %q", out.String(), want)
 	}
 }
 
 func TestPrintError(t *testing.T) {
 	var out bytes.Buffer
-	PrintError(&out, errors.New("no account: sign in with `airo login`"))
-	if want := "Error: no account: sign in with `airo login`\n"; out.String() != want {
+	PrintError(&out, errors.New("no account: sign in with `nu login`"))
+	if want := "Error: no account: sign in with `nu login`\n"; out.String() != want {
 		t.Errorf("PrintError wrote %q, want %q", out.String(), want)
 	}
 	styled := Palette{Profile: colorprofile.ANSI}.Styles()
 	out.Reset()
-	styled.PrintError(&out, errors.New("sign in with `airo login`"))
-	if want := "Error: sign in with airo login\n"; ansi.Strip(out.String()) != want {
+	styled.PrintError(&out, errors.New("sign in with `nu login`"))
+	if want := "Error: sign in with nu login\n"; ansi.Strip(out.String()) != want {
 		t.Errorf("styled PrintError reads %q, want %q", ansi.Strip(out.String()), want)
 	}
 }

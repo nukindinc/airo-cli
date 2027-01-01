@@ -24,9 +24,9 @@ func NewStatusCommand(flags *genericclioptions.ConfigFlags, selection *Selection
 		Short: "Show your account, tenant, project, and connection status",
 		Long: `Status shows the tenant, project and server selected for this command,
 and checks the signed-in identity.`,
-		Example: `  airo status
-  airo status --tenant acme
-  airo status --project acme-web`,
+		Example: `  nu status
+  nu status --tenant acme
+  nu status --project acme-web`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return status(cmd.Context(), cmd.OutOrStdout(), flags, selection)
@@ -43,7 +43,7 @@ func NewWhoamiCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 like kubectl auth whoami. Tenant names come from tenant:<tenant> groups.
 All memberships are shown when there is more than one; none is shown when
 there is no customer group, such as for a platform admin.`,
-		Example: `  airo whoami`,
+		Example: `  nu whoami`,
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			loader, err := identityLoader(flags)
@@ -115,7 +115,7 @@ func identityLoader(flags *genericclioptions.ConfigFlags) (clientcmd.ClientConfi
 		return nil, err
 	}
 	if raw.CurrentContext == "" && *flags.Context == "" && *flags.APIServer == "" {
-		return nil, errors.New("no account selected: sign in with `airo login`")
+		return nil, errors.New("no account selected: sign in with `nu login`")
 	}
 	return loader, nil
 }

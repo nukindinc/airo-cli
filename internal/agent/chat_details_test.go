@@ -17,7 +17,7 @@ func TestChatDetailsResolveConfiguredModel(t *testing.T) {
 	template := resource(templateGVK, "review-template", map[string]any{
 		"modelConfig": map[string]any{"name": "default-model", "namespace": "shared"},
 	})
-	// An Agent made with airo apply -f may take its behaviour from a template.
+	// An Agent made with nu apply -f may take its behaviour from a template.
 	fromTemplate := func(template string) *unstructured.Unstructured {
 		return resource(agentGVK, "reviewer", map[string]any{
 			"harnessRef": map[string]any{"name": "claude"},

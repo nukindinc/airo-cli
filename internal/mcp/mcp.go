@@ -1,4 +1,4 @@
-// Package mcp implements airo mcp: MCPs that say which tools of a tenant's
+// Package mcp implements nu mcp: MCPs that say which tools of a tenant's
 // Connection may be used from a project, and installing one into the agent
 // on the person's machine, which then calls the tools as that person.
 package mcp
@@ -27,19 +27,19 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/connection"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/login"
-	"github.com/airohq/airo-cli/internal/myaccount"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/connection"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/login"
+	"github.com/nukindinc/nu-cli/internal/myaccount"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-// The kind behind airo mcp, named only here. The CLI reads it as
+// The kind behind nu mcp, named only here. The CLI reads it as
 // unstructured and uses only the fields it needs (MCP API v1alpha1).
 var mcpGVK = schema.GroupVersionKind{Group: "mcp.airohq.dev", Version: "v1alpha1", Kind: "MCP"}
 
@@ -48,7 +48,7 @@ const resource = "mcps.mcp.airohq.dev"
 // tokenScope is the scope of the access token an MCP's address takes.
 const tokenScope = "mcp"
 
-// headersTimeout bounds airo mcp headers. The agent gives the helper ten
+// headersTimeout bounds nu mcp headers. The agent gives the helper ten
 // seconds, and an error it can show is better than being killed.
 const headersTimeout = 8 * time.Second
 
@@ -72,10 +72,10 @@ install one into ` + agentName + ` on this machine. An MCP says which tools of o
 the tenant's Connections may be used, such as reading GitHub issues. The
 agent on your machine calls them as you: you link your own account at the
 service once, and the service sees you.`,
-		Example: `  airo mcp create github-issues --connection acme-github --tools list_issues,issue_read
-  airo mcp list
-  airo mcp install github-issues
-  airo mcp uninstall github-issues`,
+		Example: `  nu mcp create github-issues --connection acme-github --tools list_issues,issue_read
+  nu mcp list
+  nu mcp install github-issues
+  nu mcp uninstall github-issues`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
@@ -137,7 +137,7 @@ func (i info) notFor(agents bool) string {
 	case agents && i.agents, !agents && i.people:
 		return ""
 	case !i.people && !i.agents:
-		return "nobody can use it: see why with `airo mcp describe " + i.name + "`"
+		return "nobody can use it: see why with `nu mcp describe " + i.name + "`"
 	case agents && len(i.resources) > 0:
 		return "it is limited to resources, and its connector can limit only people to them"
 	case agents:
@@ -218,7 +218,7 @@ func newSession(cmd *cobra.Command, flags *genericclioptions.ConfigFlags, c clie
 	}
 	signIn, err := login.SignInOf(cfg, s.context)
 	if err != nil {
-		s.accountsErr = fmt.Errorf("linking an account needs a sign-in with `airo login`: %w", err)
+		s.accountsErr = fmt.Errorf("linking an account needs a sign-in with `nu login`: %w", err)
 		return s, nil
 	}
 	audience := myaccount.Audience(signIn.Issuer())
@@ -303,28 +303,28 @@ that reads and one that writes.
 --resources limits the MCP to some of the account's resources, such as two
 GitHub repositories. The service itself then refuses the rest, whatever
 tool is called. The connector says who it can limit: for GitHub only the
-project's agents, so airo mcp install refuses such an MCP there. A
+project's agents, so nu mcp install refuses such an MCP there. A
 connector that can limit nobody refuses --resources.
 
-On a terminal, airo asks for what is left out: the name, the connection,
+On a terminal, nu asks for what is left out: the name, the connection,
 the tools and, where the connector can limit them, the resources. A
 Connection lists the tools its app has at the service,
-and airo shows them as a checklist. A person who installs the MCP may have
+and nu shows them as a checklist. A person who installs the MCP may have
 other tools, so the checklist also takes names you write, and --tools takes
 any name. In scripts, give NAME, and --connection defaults to the tenant's
 only connection.
 
 The wizard then waits until the MCP is ready, and a script with --wait.
-Otherwise the command ends when the cluster has it: airo mcp list shows
-whether it is ready, and airo mcp describe NAME why not.`,
-		Example: `  airo mcp create github-issues --connection acme-github --tools list_issues,issue_read
-  airo mcp create github --connection acme-github    # every tool
-  airo mcp create shop --connection acme-github --resources shop,web   # two repositories`,
+Otherwise the command ends when the cluster has it: nu mcp list shows
+whether it is ready, and nu mcp describe NAME why not.`,
+		Example: `  nu mcp create github-issues --connection acme-github --tools list_issues,issue_read
+  nu mcp create github --connection acme-github    # every tool
+  nu mcp create shop --connection acme-github --resources shop,web   # two repositories`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			t := tenant()
 			if t == "" {
-				return errors.New("no tenant selected: choose one with `--tenant NAME` or `airo tenant NAME`")
+				return errors.New("no tenant selected: choose one with `--tenant NAME` or `nu tenant NAME`")
 			}
 			ns, _, err := flags.ToRawKubeConfigLoader().Namespace()
 			if err != nil {
@@ -412,7 +412,7 @@ func create(ctx context.Context, out io.Writer, c client.Client, w *wizard.Wizar
 	if err := c.Create(ctx, obj); err != nil {
 		switch {
 		case apierrors.IsAlreadyExists(err):
-			return fmt.Errorf("mcp %s/%s exists: pick another name, or delete it with `airo mcp delete %s`", ns, name, name)
+			return fmt.Errorf("mcp %s/%s exists: pick another name, or delete it with `nu mcp delete %s`", ns, name, name)
 		case meta.IsNoMatchError(err):
 			return notServed()
 		}
@@ -427,7 +427,7 @@ func create(ctx context.Context, out io.Writer, c client.Client, w *wizard.Wizar
 	if unlisted := unlistedTools(conn, tools); len(unlisted) > 0 {
 		styles := ui.NewStyles(out)
 		text := fmt.Sprintf("connection %s does not list %s among the tools of its app. A person may still have them: see the list with %s",
-			o.connection, strings.Join(unlisted, ", "), ui.Code("airo connection get "+o.connection+" -o yaml"))
+			o.connection, strings.Join(unlisted, ", "), ui.Code("nu connection get "+o.connection+" -o yaml"))
 		fmt.Fprintln(out, "  "+styles.NeedsAttention(styles.Message(text)))
 	}
 	if len(resources) > 0 {
@@ -441,13 +441,13 @@ func create(ctx context.Context, out io.Writer, c client.Client, w *wizard.Wizar
 	switch {
 	case !access.Known && len(resources) > 0, access.Known && !people && !agents:
 		// The cluster decides, in the MCP's status.
-		ui.Next(out, "See who can use it with:", "airo mcp list")
+		ui.Next(out, "See who can use it with:", "nu mcp list")
 	case access.Known && !people:
-		ui.Next(out, "Only the project's agents can use it. Give it to one with:", "airo agent mcp add "+name+" --agent AGENT")
+		ui.Next(out, "Only the project's agents can use it. Give it to one with:", "nu agent mcp add "+name+" --agent AGENT")
 	case access.Known && !agents:
-		ui.Next(out, "Only people can use it, not the project's agents. Install it into "+agentName+" on this machine with:", "airo mcp install "+name)
+		ui.Next(out, "Only people can use it, not the project's agents. Install it into "+agentName+" on this machine with:", "nu mcp install "+name)
 	default:
-		ui.Next(out, "Install it into "+agentName+" on this machine with:", "airo mcp install "+name)
+		ui.Next(out, "Install it into "+agentName+" on this machine with:", "nu mcp install "+name)
 	}
 	return nil
 }
@@ -552,7 +552,7 @@ func toolsText(tools []string, sep string) string {
 	return strings.Join(tools, sep)
 }
 
-// ownList makes list print airo's table, which adds what only this machine
+// ownList makes list print nu's table, which adds what only this machine
 // and the identity provider know. A flag of the list's own, such as -o yaml
 // or -A, asks for the cluster's objects as kubectl prints them instead.
 func ownList(list *cobra.Command, flags *genericclioptions.ConfigFlags) {
@@ -565,8 +565,8 @@ decides it: a service that takes only a person's own account serves people
 only, and an MCP limited to resources serves whom the connector can limit.
 
 READY says whether its callers can connect. ACCOUNT says whether your own
-account at the MCP's service is linked: airo mcp login NAME links it.
-INSTALLED says whether airo added the MCP to ` + agentName + ` on this machine.
+account at the MCP's service is linked: nu mcp login NAME links it.
+INSTALLED says whether nu added the MCP to ` + agentName + ` on this machine.
 
 A flag such as -o yaml or -A prints the cluster's objects instead.`
 	list.RunE = func(cmd *cobra.Command, args []string) error {
@@ -651,7 +651,7 @@ service is already linked. The platform's identity provider keeps your
 token for the service. It is not stored on this machine.
 
 The browser returns to ` + myaccount.Redirect + ` on this machine.`,
-		Example:           "  airo mcp login github-issues",
+		Example:           "  nu mcp login github-issues",
 		Args:              cobra.ExactArgs(1),
 		ValidArgsFunction: generic.FirstArg(generic.Names(flags, resource, nil)),
 		RunE: run(flags, func(ctx context.Context, s *session, name string) error {
@@ -684,7 +684,7 @@ func (s *session) login(ctx context.Context, name string) error {
 // already, which it reports.
 func (s *session) link(ctx context.Context, m info) (already bool, err error) {
 	if m.provider == "" {
-		return false, fmt.Errorf("mcp %s does not say which service to link: it is not ready. See why with `airo mcp describe %s`", m.name, m.name)
+		return false, fmt.Errorf("mcp %s does not say which service to link: it is not ready. See why with `nu mcp describe %s`", m.name, m.name)
 	}
 	found, err := s.linked(ctx, m.provider)
 	if err != nil {
@@ -708,8 +708,8 @@ func newLogoutCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Long: `Logout removes the link between your sign-in at the platform and your
 account at the MCP's service. Every MCP of that service stops working for
 you within a few minutes, until you link the account again with
-airo mcp login NAME. The MCPs stay installed.`,
-		Example:           "  airo mcp logout github-issues",
+nu mcp login NAME. The MCPs stay installed.`,
+		Example:           "  nu mcp logout github-issues",
 		Args:              cobra.ExactArgs(1),
 		ValidArgsFunction: generic.FirstArg(generic.Names(flags, resource, nil)),
 		RunE: run(flags, func(ctx context.Context, s *session, name string) error {
@@ -726,7 +726,7 @@ func (s *session) unlink(ctx context.Context, name string) error {
 		return err
 	}
 	if m.provider == "" {
-		return fmt.Errorf("mcp %s does not say which service it links: it is not ready. See why with `airo mcp describe %s`", name, name)
+		return fmt.Errorf("mcp %s does not say which service it links: it is not ready. See why with `nu mcp describe %s`", name, name)
 	}
 	found, err := s.linked(ctx, m.provider)
 	if err != nil {
@@ -752,20 +752,20 @@ func newInstallCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Long: `Install adds the MCP to ` + agentName + ` for your user, under the MCP's name, so
 every project on this machine can use it. If your account at the MCP's
 service is not linked yet, the browser opens first, as with
-airo mcp login NAME.
+nu mcp login NAME.
 
 ` + agentName + ` gets no token to keep. Each time it connects it runs
-airo mcp headers, which gives it your current sign-in, so airo must stay
-where it is installed. When the sign-in has ended, run airo login.
+nu mcp headers, which gives it your current sign-in, so nu must stay
+where it is installed. When the sign-in has ended, run nu login.
 
-The installed MCPs follow the active account and tenant: airo login,
-airo account and airo tenant remove the entries airo added for another
-one and add those installed for the new one. airo changes only the
+The installed MCPs follow the active account and tenant: nu login,
+nu account and nu tenant remove the entries nu added for another
+one and add those installed for the new one. nu changes only the
 entries it added.
 
 Without ` + agentName + ` on this machine, install prints the definition to add
 to another agent yourself.`,
-		Example:           "  airo mcp install github-issues",
+		Example:           "  nu mcp install github-issues",
 		Args:              cobra.ExactArgs(1),
 		ValidArgsFunction: generic.FirstArg(generic.Names(flags, resource, nil)),
 		RunE: run(flags, func(ctx context.Context, s *session, name string) error {
@@ -782,7 +782,7 @@ func (s *session) install(ctx context.Context, name string) error {
 	if why := m.notFor(false); why != "" {
 		hint := ""
 		if m.agents {
-			hint = fmt.Sprintf(". Give it to an agent with `airo agent mcp add %s --agent AGENT`", name)
+			hint = fmt.Sprintf(". Give it to an agent with `nu agent mcp add %s --agent AGENT`", name)
 		}
 		return fmt.Errorf("mcp %s cannot be installed: %s%s", name, why, hint)
 	}
@@ -794,14 +794,14 @@ func (s *session) install(ctx context.Context, name string) error {
 		if why == "" {
 			why = "the cluster has not answered yet"
 		}
-		return fmt.Errorf("mcp %s is not ready: %s. See why with `airo mcp describe %s`", name, ui.Text(why), name)
+		return fmt.Errorf("mcp %s is not ready: %s. See why with `nu mcp describe %s`", name, ui.Text(why), name)
 	}
 	// The agent sends the person's token there (DESIGN.md#apis).
 	if !strings.HasPrefix(m.url, "https://") {
 		return fmt.Errorf("mcp %s has the address %s, which is not https", name, m.url)
 	}
 	if m.audience == "" {
-		return fmt.Errorf("mcp %s does not say what a token for it must be for: this airo may not match the cluster, update it", name)
+		return fmt.Errorf("mcp %s does not say what a token for it must be for: this nu may not match the cluster, update it", name)
 	}
 	if _, err := s.link(ctx, m); err != nil {
 		return err
@@ -820,7 +820,7 @@ func (s *session) install(ctx context.Context, name string) error {
 	if err != nil {
 		return err
 	}
-	// Only an entry airo added is replaced: one of the person's own under
+	// Only an entry nu added is replaced: one of the person's own under
 	// the same name makes the add fail, and stays.
 	if st.added(name) != nil {
 		if err := s.agent.Remove(ctx, name); err != nil {
@@ -832,7 +832,7 @@ func (s *session) install(ctx context.Context, name string) error {
 	})
 	if err := s.agent.Add(ctx, name, def); err != nil {
 		_ = st.save()
-		return fmt.Errorf("add %s to %s: %w. airo replaces only what it added: remove an MCP server of your own with `claude mcp remove --scope user %s`", name, agentName, err, name)
+		return fmt.Errorf("add %s to %s: %w. nu replaces only what it added: remove an MCP server of your own with `claude mcp remove --scope user %s`", name, agentName, err, name)
 	}
 	entry.Added = true
 	st.Installed = append(st.Installed, entry)
@@ -847,10 +847,10 @@ func newUninstallCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 	return &cobra.Command{
 		Use:   "uninstall NAME",
 		Short: "Remove the MCP from " + agentName + " on this machine",
-		Long: `Uninstall removes the MCP that airo mcp install added to ` + agentName + `.
+		Long: `Uninstall removes the MCP that nu mcp install added to ` + agentName + `.
 The MCP stays in the project, and your account at its service stays
-linked: airo mcp logout NAME removes the link.`,
-		Example:           "  airo mcp uninstall github-issues",
+linked: nu mcp logout NAME removes the link.`,
+		Example:           "  nu mcp uninstall github-issues",
 		Args:              cobra.ExactArgs(1),
 		ValidArgsFunction: generic.FirstArg(generic.Names(flags, resource, nil)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -861,7 +861,7 @@ linked: airo mcp logout NAME removes the link.`,
 			}
 			removed, err := s.uninstall(cmd.Context(), args[0])
 			if err == nil && !removed {
-				err = fmt.Errorf("airo did not install mcp %s of project %s on this machine", args[0], s.ns)
+				err = fmt.Errorf("nu did not install mcp %s of project %s on this machine", args[0], s.ns)
 			}
 			return err
 		},
@@ -869,7 +869,7 @@ linked: airo mcp logout NAME removes the link.`,
 }
 
 // uninstall removes the MCP name of the project from the agent and from
-// the state, and reports whether airo had installed it.
+// the state, and reports whether nu had installed it.
 func (s *session) uninstall(ctx context.Context, name string) (bool, error) {
 	st, err := loadState()
 	if err != nil {
@@ -895,7 +895,7 @@ func (s *session) uninstall(ctx context.Context, name string) (bool, error) {
 	return true, st.save()
 }
 
-// afterDelete removes a deleted MCP from the agent, when airo installed it.
+// afterDelete removes a deleted MCP from the agent, when nu installed it.
 func afterDelete(flags *genericclioptions.ConfigFlags) func(*cobra.Command, string) error {
 	return func(cmd *cobra.Command, name string) error {
 		s, err := newSession(cmd, flags, nil)

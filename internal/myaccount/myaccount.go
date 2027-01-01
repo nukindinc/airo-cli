@@ -3,9 +3,9 @@
 // then keeps the person's token for that service. It speaks Auth0's My
 // Account API (connected accounts, v1).
 //
-// This package is the one place in airo that knows an identity provider's
+// This package is the one place in nu that knows an identity provider's
 // convention: the API's address is the issuer's with "me/" added, where
-// everything else airo calls comes from the kubeconfig or the cluster
+// everything else nu calls comes from the kubeconfig or the cluster
 // (DESIGN.md#apis). Another provider needs another package like this one.
 package myaccount
 
@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // Scopes are what an access token for the API needs for the calls below.

@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// This file holds everything airo knows about the wire of the agents' API:
+// This file holds everything nu knows about the wire of the agents' API:
 // the requests it sends, the shapes it reads and how they become events and
 // turns. The values are
 // copied on purpose. The CLI depends on the protocol, never on a component's
@@ -425,16 +425,16 @@ func (c *a2aClient) call(ctx context.Context, ns, agent, method string, params, 
 	}
 	var r rpcResponse
 	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
-		return fmt.Errorf("the agents' API answered %s with what airo cannot read: this airo may not match the platform, update it (%v)", method, err)
+		return fmt.Errorf("the agents' API answered %s with what nu cannot read: this nu may not match the platform, update it (%v)", method, err)
 	}
 	if r.Error != nil {
 		return r.Error.err()
 	}
 	if len(r.Result) == 0 {
-		return fmt.Errorf("the agents' API answered %s without a result: this airo may not match the platform, update it", method)
+		return fmt.Errorf("the agents' API answered %s without a result: this nu may not match the platform, update it", method)
 	}
 	if err := json.Unmarshal(r.Result, result); err != nil {
-		return fmt.Errorf("the agents' API answered %s with a result airo cannot read: this airo may not match the platform, update it (%v)", method, err)
+		return fmt.Errorf("the agents' API answered %s with a result nu cannot read: this nu may not match the platform, update it (%v)", method, err)
 	}
 	return nil
 }
@@ -526,7 +526,7 @@ func readSSE(r io.Reader, each func(data []byte) (bool, error)) error {
 }
 
 var (
-	errSignIn   = errors.New("the agents' API did not accept your sign-in: sign in again with `airo login`")
+	errSignIn   = errors.New("the agents' API did not accept your sign-in: sign in again with `nu login`")
 	errNoAccess = errors.New("you have no access to this tenant's agents: ask a platform admin")
 	// ErrNotFound is the error for a session or a turn the agent does not
 	// have for the person.
@@ -541,7 +541,7 @@ func httpError(resp *http.Response, target string) error {
 	case http.StatusForbidden:
 		return errNoAccess
 	case http.StatusNotFound:
-		return fmt.Errorf("the agents' API has nothing at %s: the agent may be gone, or this airo does not match the platform, update it", target)
+		return fmt.Errorf("the agents' API has nothing at %s: the agent may be gone, or this nu does not match the platform, update it", target)
 	}
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 300))
 	if text := strings.TrimSpace(string(body)); text != "" {
@@ -560,7 +560,7 @@ func (e *rpcError) err() error {
 	case codeTaskNotFound:
 		return ErrNotFound
 	case codeVersionNotSupported:
-		return fmt.Errorf("the agents' API does not speak A2A %s, which this airo does: update airo (%s)", a2aVersion, e.Message)
+		return fmt.Errorf("the agents' API does not speak A2A %s, which this nu does: update nu (%s)", a2aVersion, e.Message)
 	}
 	return fmt.Errorf("the agents' API refused the request: %s (code %d)", e.Message, e.Code)
 }

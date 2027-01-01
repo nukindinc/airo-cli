@@ -43,7 +43,7 @@ func lockFile(ctx context.Context, path string) (func(), error) {
 		select {
 		case <-ctx.Done():
 			_ = f.Close()
-			return nil, errors.New("another airo is refreshing the sign-in: try again")
+			return nil, errors.New("another nu is refreshing the sign-in: try again")
 		case <-time.After(lockRetry):
 		}
 	}

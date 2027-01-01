@@ -1,5 +1,5 @@
 // An account is one person at one platform: a user entry in the kubeconfig,
-// named after the person, and its tokens in airo's cache. Each of the
+// named after the person, and its tokens in nu's cache. Each of the
 // account's tenants is a context of that user, and an account without a
 // tenant, such as a platform admin's, has a context of its own name.
 package login
@@ -98,7 +98,7 @@ func accountContext(cfg *clientcmdapi.Config, account string) (string, error) {
 		if all := accounts(cfg); len(all) > 0 {
 			return "", fmt.Errorf("no account %q: your accounts are %s", account, strings.Join(all, ", "))
 		}
-		return "", fmt.Errorf("no account %q: sign in with `airo login`", account)
+		return "", fmt.Errorf("no account %q: sign in with `nu login`", account)
 	}
 	if last := lastContext(cfg.AuthInfos[account]); slices.Contains(names, last) {
 		return last, nil

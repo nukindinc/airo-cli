@@ -1,4 +1,4 @@
-module github.com/airohq/airo-cli
+module github.com/nukindinc/nu-cli
 
 go 1.26.12
 

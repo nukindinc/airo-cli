@@ -18,11 +18,11 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 var ProviderKind = schema.GroupVersionKind{Group: "models.airohq.dev", Version: "v1alpha1", Kind: "Provider"}
@@ -59,7 +59,7 @@ func field(o *unstructured.Unstructured, path ...string) string {
 }
 
 func resume(out io.Writer, name string) {
-	ui.Next(out, "Continue setup with:", "airo provider setup "+name)
+	ui.Next(out, "Continue setup with:", "nu provider setup "+name)
 }
 
 func Setup(c *cobra.Command, d client.Client, p *unstructured.Unstructured, tenant string, created, stdin bool, waiting *await.Options) error {
@@ -85,7 +85,7 @@ func Setup(c *cobra.Command, d client.Client, p *unstructured.Unstructured, tena
 		return nil
 	}
 	if err != nil {
-		return fmt.Errorf("%w. Resume with %s", err, ui.Code("airo provider setup "+name))
+		return fmt.Errorf("%w. Resume with %s", err, ui.Code("nu provider setup "+name))
 	}
 	if !created && condition.ReadyOf(p).True && !stdin {
 		fmt.Fprintln(out, "This provider is ready. Continuing will replace its API key.")
@@ -134,7 +134,7 @@ func Setup(c *cobra.Command, d client.Client, p *unstructured.Unstructured, tena
 				resume(out, name)
 				return nil
 			}
-			return fmt.Errorf("%w. Retry with %s", err, ui.Code("airo provider setup "+name))
+			return fmt.Errorf("%w. Retry with %s", err, ui.Code("nu provider setup "+name))
 		}
 		fmt.Fprintln(out, ui.NewStyles(out).Succeeded("API key stored"))
 	}
@@ -202,7 +202,7 @@ func waitForModels(ctx context.Context, out io.Writer, d client.Client, p *unstr
 	}
 	original := p.DeepCopy()
 	old := field(original, "status", "secretVersion")
-	k := await.Kind{Noun: "provider", Resume: "airo provider setup " + p.GetName(), Refused: []string{"DiscoveryFailed", "InvalidModels", "InvalidEndpoint", "ResourceConflict"}}
+	k := await.Kind{Noun: "provider", Resume: "nu provider setup " + p.GetName(), Refused: []string{"DiscoveryFailed", "InvalidModels", "InvalidEndpoint", "ResourceConflict"}}
 	complete := false
 	k.State = func(_ context.Context, _ client.Client, obj *unstructured.Unstructured) await.State {
 		if obj.GetUID() != original.GetUID() || obj.GetGeneration() != original.GetGeneration() {
@@ -224,7 +224,7 @@ func waitForModels(ctx context.Context, out io.Writer, d client.Client, p *unstr
 		return err
 	}
 	if complete {
-		ui.Next(out, "List the models in this project with:", "airo modelconfig list")
+		ui.Next(out, "List the models in this project with:", "nu modelconfig list")
 	}
 	return nil
 }

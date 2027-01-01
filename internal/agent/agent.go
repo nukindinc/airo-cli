@@ -1,4 +1,4 @@
-// Package agent implements airo agent for managing agents and airo chat
+// Package agent implements nu agent for managing agents and nu chat
 // for conversations with them.
 package agent
 
@@ -21,17 +21,17 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/mcp"
-	"github.com/airohq/airo-cli/internal/skill"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/mcp"
+	"github.com/nukindinc/nu-cli/internal/skill"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-// The kinds behind airo agent, named only here: Airo-owned kinds are planned
+// The kinds behind nu agent, named only here: Nu-owned kinds are planned
 // to replace them. The CLI reads them as unstructured and uses only the
 // fields it needs, so it depends on the cluster's API and on no component's
 // Go types.
@@ -48,7 +48,7 @@ var runtimes = []string{"claude", "codex", "kagent", "byo"}
 
 const runtimeBYO = "byo"
 
-// How long airo agent skill waits for the Agent to be ready. The cluster builds the
+// How long nu agent skill waits for the Agent to be ready. The cluster builds the
 // Agent's runtime first, which takes longer than a Tunnel's URLs.
 const readyTimeout = 3 * time.Minute
 
@@ -67,15 +67,15 @@ func NewCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Use:     "agent",
 		Aliases: []string{"agents"},
 		Short:   "Manage agents in the current project",
-		Long:    "Create, list, inspect, update, edit or delete agents in the current project. Use airo chat to start a conversation.",
-		Example: `  airo agent list
-  airo agent get assistant
-  airo agent create reviewer --prompt "You review pull requests."`,
+		Long:    "Create, list, inspect, update, edit or delete agents in the current project. Use nu chat to start a conversation.",
+		Example: `  nu agent list
+  nu agent get assistant
+  nu agent create reviewer --prompt "You review pull requests."`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()
 			}
-			return fmt.Errorf("unknown agent verb %q: see `airo agent --help` for verbs, or use `airo chat` to send a prompt", args[0])
+			return fmt.Errorf("unknown agent verb %q: see `nu agent --help` for verbs, or use `nu chat` to send a prompt", args[0])
 		},
 	}
 	create, update := newCreateCommand(flags), newUpdateCommand(flags)
@@ -109,33 +109,33 @@ func newCreateCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Use:   "create [NAME]",
 		Short: "Create an agent from a prompt",
 		Long: `Create makes an Agent in the project. The wizard then waits until it
-is ready, and a script with --wait; airo chat waits for it too.
+is ready, and a script with --wait; nu chat waits for it too.
 
 By default the agent uses an existing project Harness. The wizard offers
 the project's Harness and model choices and highlights the defaults. Use
 --harness or --model to supply a choice directly.
 Use --local for a durable Agent served from your machine. The CLI creates
-its private relay in the same project. Connect or reconnect with airo agent connect NAME.
+its private relay in the same project. Connect or reconnect with nu agent connect NAME.
 In scripts, give NAME and --prompt or --prompt-file.
 A script uses the project's only choice or its default when a flag is omitted.
 
---skill adds a skill, and may be repeated. airo pins a branch or a tag to
+--skill adds a skill, and may be repeated. nu pins a branch or a tag to
 its commit, and an image tag to its digest, because the Agent holds only
-immutable versions. Change the skills later with airo agent skill.
+immutable versions. Change the skills later with nu agent skill.
 
 --mcp gives the agent the tools of an MCP of the project, and may be
 repeated. The agent calls them as the connector's app, such as a GitHub
-App, not as a person. airo mcp list shows the project's MCPs. Change the
-MCPs later with airo agent edit NAME.
+App, not as a person. nu mcp list shows the project's MCPs. Change the
+MCPs later with nu agent edit NAME.
 
 Other tools and the other fields of an Agent go in a file, for
-airo apply -f.`,
-		Example: `  airo agent create reviewer --prompt "You review pull requests."
-  airo agent create laptop --local --prompt "You are a coding assistant."
-  airo agent create reviewer --prompt-file prompt.md --model sonnet-5.5 --harness claude
-  airo agent create reviewer --prompt-file prompt.md \
+nu apply -f.`,
+		Example: `  nu agent create reviewer --prompt "You review pull requests."
+  nu agent create laptop --local --prompt "You are a coding assistant."
+  nu agent create reviewer --prompt-file prompt.md --model sonnet-5.5 --harness claude
+  nu agent create reviewer --prompt-file prompt.md \
     --skill https://github.com/anthropics/skills/tree/main/skills/pdf
-  airo agent create triager --prompt "You triage issues." --mcp github-issues`,
+  nu agent create triager --prompt "You triage issues." --mcp github-issues`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ns, _, err := flags.ToRawKubeConfigLoader().Namespace()
@@ -153,7 +153,7 @@ airo apply -f.`,
 			if w == nil && o.promptFile == "" && strings.TrimSpace(o.prompt) == "" {
 				return fmt.Errorf("provide instructions with `--prompt` or `--prompt-file`")
 			}
-			// A source airo cannot read fails before anything is asked or sent.
+			// A source nu cannot read fails before anything is asked or sent.
 			for _, arg := range o.skills {
 				if _, err := skill.Parse(arg); err != nil {
 					return err
@@ -185,7 +185,7 @@ airo apply -f.`,
 	cmd.Flags().StringVar(&o.description, "description", "", "what the agent is for, in a line")
 	cmd.Flags().StringVar(&o.model, "model", "", "name of the ModelConfig to use (default: the project's only one, or its default)")
 	cmd.Flags().StringVar(&o.harness, "harness", "", "name of the Harness to run on (default: the project's only one, or its default)")
-	cmd.Flags().BoolVar(&o.local, "local", false, needsLocalRelay.Flag("create a durable Agent with a dedicated relay for airo agent connect"))
+	cmd.Flags().BoolVar(&o.local, "local", false, needsLocalRelay.Flag("create a durable Agent with a dedicated relay for nu agent connect"))
 	cmd.MarkFlagsMutuallyExclusive("local", "harness")
 	cmd.MarkFlagsMutuallyExclusive("prompt", "prompt-file")
 	cmd.Flags().StringArrayVar(&o.skills, "skill", nil, "a skill's source, such as https://github.com/OWNER/REPO/tree/main/PATH; repeat for more")
@@ -279,7 +279,7 @@ func create(ctx context.Context, out io.Writer, c client.Client, ns, name string
 	}
 	if err := c.Create(ctx, a); err != nil {
 		if apierrors.IsAlreadyExists(err) {
-			return fmt.Errorf("agent %s/%s exists: pick another name, or delete it with `airo agent delete %s`", ns, name, name)
+			return fmt.Errorf("agent %s/%s exists: pick another name, or delete it with `nu agent delete %s`", ns, name, name)
 		}
 		return fmt.Errorf("create agent %s/%s: %w", ns, name, err)
 	}
@@ -350,10 +350,10 @@ type kindRef struct {
 }
 
 // An agent needs a Harness and a model, and has neither without the platform.
-const agentNeedsOne = "an agent needs one: ask who runs the platform, or add one with `airo apply -f`"
+const agentNeedsOne = "an agent needs one: ask who runs the platform, or add one with `nu apply -f`"
 
 var (
-	agents    = kindRef{agentGVK, choice.Kind{Noun: "agent", Plural: "agents", Flag: "--agent", Missing: "make one with `airo agent create`"}}
+	agents    = kindRef{agentGVK, choice.Kind{Noun: "agent", Plural: "agents", Flag: "--agent", Missing: "make one with `nu agent create`"}}
 	harnesses = kindRef{harnessGVK, choice.Kind{Noun: "harness", Plural: "harnesses", Flag: "--harness", Marker: "airohq.dev/default-harness", Note: runtime, Missing: agentNeedsOne}}
 	models    = kindRef{modelConfigGVK, choice.Kind{Noun: "model", Plural: "models", Flag: "--model", Marker: "airohq.dev/default-model", Missing: agentNeedsOne}}
 )
@@ -390,7 +390,7 @@ func list(ctx context.Context, c client.Client, ns string, k kindRef) ([]unstruc
 	if err := c.List(ctx, list, client.InNamespace(ns)); err != nil {
 		if meta.IsNoMatchError(err) {
 			// A cluster whose kinds differ from what this version knows.
-			return nil, fmt.Errorf("the cluster does not serve %s in %s: agents may be turned off, or this airo does not match the cluster, update it", k.gvk.Kind, k.gvk.GroupVersion())
+			return nil, fmt.Errorf("the cluster does not serve %s in %s: agents may be turned off, or this nu does not match the cluster, update it", k.gvk.Kind, k.gvk.GroupVersion())
 		}
 		return nil, needsAgents.Explain(ns, "agents", fmt.Errorf("list the %s of %s: %w", k.Plural, ns, err))
 	}
@@ -435,7 +435,7 @@ func agentReadiness(ctx context.Context, c client.Client, a *unstructured.Unstru
 		st.Why = "waiting for the cluster to answer"
 	default:
 		// A cluster whose Agents differ from what this version knows.
-		st.Why = "the Agent has no Ready condition: this airo may be too old for the cluster, update it"
+		st.Why = "the Agent has no Ready condition: this nu may be too old for the cluster, update it"
 	}
 	return st
 }

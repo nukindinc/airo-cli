@@ -8,11 +8,11 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // kindCommand is the help of a kind without a command of its own, such as
-// configmap: the verbs every kind has, as airo agent shows its verbs. It
+// configmap: the verbs every kind has, as nu agent shows its verbs. It
 // asks the cluster what the word means, as running a verb does.
 func kindCommand(flags *genericclioptions.ConfigFlags, word string) (*cobra.Command, error) {
 	m, err := mapping(flags, word)
@@ -28,13 +28,13 @@ func kindCommand(flags *genericclioptions.ConfigFlags, word string) (*cobra.Comm
 	cmd := &cobra.Command{
 		Use:   word,
 		Short: fmt.Sprintf("Work with %s %s", m.Resource.Resource, where),
-		Long: fmt.Sprintf("%s is a kind the cluster serves (%s %s). airo has no commands of its own for it, so it offers the verbs every kind has: list and get the %s %s, or describe, edit or delete one by name.",
+		Long: fmt.Sprintf("%s is a kind the cluster serves (%s %s). nu has no commands of its own for it, so it offers the verbs every kind has: list and get the %s %s, or describe, edit or delete one by name.",
 			gvk.Kind, version, m.Resource.Resource, m.Resource.Resource, where),
-		Example: fmt.Sprintf(`  airo %[1]s list
-  airo %[1]s get NAME -o yaml
-  airo %[1]s describe NAME
-  airo %[1]s edit NAME
-  airo %[1]s delete NAME`, word),
+		Example: fmt.Sprintf(`  nu %[1]s list
+  nu %[1]s get NAME -o yaml
+  nu %[1]s describe NAME
+  nu %[1]s edit NAME
+  nu %[1]s delete NAME`, word),
 	}
 	if alias := strings.ToLower(gvk.Kind); alias != word {
 		cmd.Aliases = append(cmd.Aliases, alias)
@@ -49,7 +49,7 @@ func kindCommand(flags *genericclioptions.ConfigFlags, word string) (*cobra.Comm
 
 // showKindHelp shows the help of the kind that args name, or of its verb
 // when args name one too, as a child of root so that its usage reads
-// airo KIND. It reports false when the first word is no kind.
+// nu KIND. It reports false when the first word is no kind.
 func showKindHelp(root *cobra.Command, flags *genericclioptions.ConfigFlags, args []string) (bool, error) {
 	kind, err := kindCommand(flags, args[0])
 	if err != nil {

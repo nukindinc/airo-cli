@@ -17,7 +17,7 @@ import (
 
 	"golang.org/x/oauth2"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // oidc is the platform's sign-in: the issuer the API server trusts and the
@@ -35,7 +35,7 @@ type tokens struct {
 	RefreshToken string `json:"refresh_token,omitempty"`
 	// Access holds the access tokens for other APIs than the Kubernetes
 	// API, each under its audience and scopes (access.go). A new sign-in
-	// with airo login starts without any.
+	// with nu login starts without any.
 	Access map[string]accessToken `json:"access_tokens,omitempty"`
 }
 
@@ -44,7 +44,7 @@ type tokens struct {
 const expirySkew = time.Minute
 
 // errSignInNeeded is token's error when only a new sign-in would give one.
-var errSignInNeeded = errors.New("the sign-in has expired: sign in again with `airo login`")
+var errSignInNeeded = errors.New("the sign-in has expired: sign in again with `nu login`")
 
 // token returns an ID token and its expiry: the cached one, a refreshed one,
 // or a new one after the person signs in. Without a prompt there is no
@@ -83,7 +83,7 @@ func (o oidc) token(ctx context.Context, prompt io.Writer) (string, time.Time, e
 // sameAccount refuses a new sign-in by someone else than this account's,
 // such as the person's other account still signed in in the browser. It
 // compares the issuer's user ID with the cached tokens', and without them
-// the account name with the session, which airo login names after it.
+// the account name with the session, which nu login names after it.
 func (o oidc) sameAccount(idToken, cachedIDToken string) error {
 	now, err := readClaims(idToken)
 	if err != nil {
@@ -205,12 +205,12 @@ func (o oidc) cachePath() (string, error) {
 	}
 	key := o.issuer + "\n" + o.clientID
 	if o.session != "" {
-		// Without a session the path is the one from before airo had
+		// Without a session the path is the one from before nu had
 		// sessions, so a kubeconfig entry from then still finds its tokens.
 		key += "\n" + o.session
 	}
 	sum := sha256.Sum256([]byte(key))
-	return filepath.Join(dir, "airo", "tokens-"+hex.EncodeToString(sum[:8])+".json"), nil
+	return filepath.Join(dir, "nu", "tokens-"+hex.EncodeToString(sum[:8])+".json"), nil
 }
 
 func load(path string) tokens {

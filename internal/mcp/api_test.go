@@ -12,7 +12,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
-// What another command, such as airo agent create --mcp, reads of the
+// What another command, such as nu agent create --mcp, reads of the
 // project's MCPs.
 func TestRefsOfTheProjectsMCPs(t *testing.T) {
 	c := fake.NewClientBuilder().WithObjects(
@@ -42,8 +42,8 @@ func TestRefsOfTheProjectsMCPs(t *testing.T) {
 		t.Errorf("Get = %+v, %v, want an MCP that waits for the connection", ref, err)
 	}
 	_, err = Get(context.Background(), c, "acme-default", "gone")
-	if err == nil || !strings.Contains(err.Error(), "project acme-default has no mcp gone: list them with `airo mcp list`") {
-		t.Errorf("Get = %v, want an error that names the mcp and airo mcp list", err)
+	if err == nil || !strings.Contains(err.Error(), "project acme-default has no mcp gone: list them with `nu mcp list`") {
+		t.Errorf("Get = %v, want an error that names the mcp and nu mcp list", err)
 	}
 }
 

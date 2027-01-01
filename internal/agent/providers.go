@@ -20,13 +20,13 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/credentials"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/credentials"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 const providerLabel = "models.airohq.dev/provider"
@@ -139,7 +139,7 @@ func NewProviderCommand(flags *genericclioptions.ConfigFlags, tenant func() stri
 			}
 			kind, err = w.Pick("provider type", types)
 			if wizard.Canceled(err) || ctx.Err() != nil {
-				ui.Next(c.ErrOrStderr(), "No provider created. Start again with:", "airo provider create")
+				ui.Next(c.ErrOrStderr(), "No provider created. Start again with:", "nu provider create")
 				return nil
 			}
 			if err != nil {
@@ -153,7 +153,7 @@ func NewProviderCommand(flags *genericclioptions.ConfigFlags, tenant func() stri
 			var err error
 			base, err = w.Required("HTTPS API base URL, including the version path")
 			if wizard.Canceled(err) || ctx.Err() != nil {
-				ui.Next(c.ErrOrStderr(), "No provider created. Start again with:", "airo provider create")
+				ui.Next(c.ErrOrStderr(), "No provider created. Start again with:", "nu provider create")
 				return nil
 			}
 			if err != nil {
@@ -193,10 +193,10 @@ func NewProviderCommand(flags *genericclioptions.ConfigFlags, tenant func() stri
 		}
 		if err := cl.Create(c.Context(), p); err != nil {
 			if apierrors.IsAlreadyExists(err) {
-				return fmt.Errorf("provider %s already exists. Continue with %s", ui.Text(n), ui.Code("airo provider setup "+ui.Text(n)))
+				return fmt.Errorf("provider %s already exists. Continue with %s", ui.Text(n), ui.Code("nu provider setup "+ui.Text(n)))
 			}
 			if ctx.Err() != nil {
-				ui.Next(c.ErrOrStderr(), "Check whether the provider was created with:", "airo provider get "+ui.Text(n))
+				ui.Next(c.ErrOrStderr(), "Check whether the provider was created with:", "nu provider get "+ui.Text(n))
 				return nil
 			}
 			return err
@@ -207,7 +207,7 @@ func NewProviderCommand(flags *genericclioptions.ConfigFlags, tenant func() stri
 		fmt.Fprintf(c.OutOrStdout(), "Created provider %s in tenant %s\n", n, ui.Text(t))
 		return credentials.Setup(c, cl, p, t, true, false, waiting)
 	}}
-	create.Example = "  airo provider create openai --type OpenAI\n  airo provider create local --type OpenAICompatible --base-url https://example.com/v1"
+	create.Example = "  nu provider create openai --type OpenAI\n  nu provider create local --type OpenAICompatible --base-url https://example.com/v1"
 	create.Flags().StringVar(&kind, "type", "", "Account type from the cluster’s Provider schema")
 	create.Flags().StringVar(&base, "base-url", "", "HTTPS API base URL (required for OpenAICompatible)")
 	create.Flags().StringVar(&ref, "credential-request", "", "Independent credential request name")
