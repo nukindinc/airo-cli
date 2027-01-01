@@ -1,6 +1,6 @@
 // Package generic implements the verbs every kind has: list, get, describe, edit and delete,
 // for any kind the cluster serves, and apply for files. It asks the cluster
-// what a kind is and how to show it, so a new kind needs no new airo.
+// what a kind is and how to show it, so a new kind needs no new nu.
 package generic
 
 import (
@@ -15,13 +15,13 @@ import (
 	"k8s.io/kubectl/pkg/cmd/get"
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // Verbs is the help line for a kind without a command of its own.
 const Verbs = "list, get [NAME], describe NAME, edit NAME or delete NAME"
 
-// AddResourceHandler handles kinds that do not have a dedicated Airo command.
+// AddResourceHandler handles kinds that do not have a dedicated Nu command.
 func AddResourceHandler(cmd *cobra.Command, flags *genericclioptions.ConfigFlags) {
 	o := addReadFlags(cmd)
 	runDescribe := describeRunner(cmd, flags)
@@ -29,8 +29,8 @@ func AddResourceHandler(cmd *cobra.Command, flags *genericclioptions.ConfigFlags
 	runEdit := editRunner(cmd, flags)
 	cmd.Args = cobra.ArbitraryArgs
 	cmd.ValidArgsFunction = completeKindWords(flags)
-	// airo KIND -h shows the kind's verbs, as airo agent -h shows its own,
-	// not the help of airo.
+	// nu KIND -h shows the kind's verbs, as nu agent -h shows its own,
+	// not the help of nu.
 	rootHelp := cmd.HelpFunc()
 	cmd.SetHelpFunc(func(c *cobra.Command, args []string) {
 		words := c.Flags().Args()
@@ -53,7 +53,7 @@ func AddResourceHandler(cmd *cobra.Command, flags *genericclioptions.ConfigFlags
 		}
 		kind := args[0]
 		if len(args) == 1 {
-			// Without a verb, a kind shows its verbs, as airo agent does.
+			// Without a verb, a kind shows its verbs, as nu agent does.
 			_, err := showKindHelp(cmd, flags, args)
 			return err
 		}
@@ -79,14 +79,14 @@ func AddResourceHandler(cmd *cobra.Command, flags *genericclioptions.ConfigFlags
 				return runDelete(kind, args[2])
 			}
 		default:
-			return fmt.Errorf("airo %s has no verb %q: use %s", kind, args[1], Verbs)
+			return fmt.Errorf("nu %s has no verb %q: use %s", kind, args[1], Verbs)
 		}
-		return fmt.Errorf("usage: airo %s %s", kind, Verbs)
+		return fmt.Errorf("usage: nu %s %s", kind, Verbs)
 	}
 }
 
 func addReadFlags(cmd *cobra.Command) *get.GetOptions {
-	o := get.NewGetOptions("airo", genericiooptions.IOStreams{})
+	o := get.NewGetOptions("nu", genericiooptions.IOStreams{})
 	o.PrintFlags.AddFlags(cmd)
 	cmdutil.AddLabelSelectorFlagVar(cmd, &o.LabelSelector)
 	cmd.Flags().StringVar(&o.FieldSelector, "field-selector", "", "filter by fields supported by the API")
@@ -134,7 +134,7 @@ func describeRunner(cmd *cobra.Command, flags *genericclioptions.ConfigFlags) fu
 		d := describe.NewDescribeFlags(cmdutil.NewFactory(flags), streams)
 		d.DescriberSettings.ShowEvents = *showEvents
 		d.ShowEventsExplicitlySet = cmd.Flags().Changed("show-events")
-		o, err := d.ToOptions("airo", []string{resource, name})
+		o, err := d.ToOptions("nu", []string{resource, name})
 		if err != nil {
 			return err
 		}
@@ -206,7 +206,7 @@ func mapping(flags *genericclioptions.ConfigFlags, kind string) (*meta.RESTMappi
 		res, err = mapper.ResourceFor(gr.WithVersion(""))
 	}
 	if meta.IsNoMatchError(err) {
-		return nil, fmt.Errorf("%q is not an airo command or a kind in the cluster", kind)
+		return nil, fmt.Errorf("%q is not a nu command or a kind in the cluster", kind)
 	}
 	if err != nil {
 		return nil, err

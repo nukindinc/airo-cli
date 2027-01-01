@@ -1,20 +1,20 @@
 # Design
 
-How `airo`'s commands are shaped, for people and coding agents adding or
-changing one. `airo` may be the only tool a person has, so it covers both
+How `nu`'s commands are shaped, for people and coding agents adding or
+changing one. `nu` may be the only tool a person has, so it covers both
 daily tasks and managing resources, without kubectl.
 
 ## Grammar
 
-**A resource command is `airo <noun> [verb] [argument]`**, like `gh issue list`.
+**A resource command is `nu <noun> [verb] [argument]`**, like `gh issue list`.
 The noun is a kind of resource. The docs and the help write it in the
 singular, and the plural works too.
 
 ```sh
-airo tunnel 3000             # the noun's default task
-airo tunnel list             # a verb
-airo tunnel delete my-app
-airo chat "fix the build"    # a prompt for the default agent
+nu tunnel 3000             # the noun's default task
+nu tunnel list             # a verb
+nu tunnel delete my-app
+nu chat "fix the build"    # a prompt for the default agent
 ```
 
 | Part | Rule |
@@ -23,59 +23,59 @@ airo chat "fix the build"    # a prompt for the default agent
 | No verb | The noun's default task, if it has one. Otherwise the help |
 | `list`, `get`, `describe`, `edit`, `delete` | Work for every kind the cluster serves, also kinds this binary does not know |
 | `create` | Resource-specific flags. Agent, connection, trigger, mcp and tunnel also prompt for missing input on a terminal |
-| Other verbs | Actions of one noun, such as `airo agent logs` |
-| Inner noun | A part of a resource, such as `airo agent skill add SOURCE --agent NAME`. See below |
-| No noun | Standalone actions such as `airo chat [PROMPT]`, `airo login`, `airo status`, `airo whoami`, `airo create -f`, `airo apply -f`, `airo version` |
+| Other verbs | Actions of one noun, such as `nu agent logs` |
+| Inner noun | A part of a resource, such as `nu agent skill add SOURCE --agent NAME`. See below |
+| No noun | Standalone actions such as `nu chat [PROMPT]`, `nu login`, `nu status`, `nu whoami`, `nu create -f`, `nu apply -f`, `nu version` |
 
-**Every noun takes its plural.** `airo sessions list` is `airo session
-list`, and `airo tunnels 3000` is `airo tunnel 3000`. A noun with its own
+**Every noun takes its plural.** `nu sessions list` is `nu session
+list`, and `nu tunnels 3000` is `nu tunnel 3000`. A noun with its own
 command names the plural as an alias, and a test fails when one does not. A
 kind without a command takes the plural from the cluster. What is not a noun,
-such as `airo login`, has one name.
+such as `nu login`, has one name.
 
 **A noun that is not a kind in the cluster has only hand-written verbs.**
-`airo session` is one: a session lives in the agents' API. It has `list`,
+`nu session` is one: a session lives in the agents' API. It has `list`,
 because people expect it, and no `get` or `delete`. Without a verb it prints
 the help.
-The root's help lists it under Chat Commands with `airo chat`, not under
+The root's help lists it under Chat Commands with `nu chat`, not under
 Resource Commands, so it does not read as a kind.
 
 **A noun that is the platform's word for a kind has its own verbs too.**
-`airo project` is one: a project is a Namespace, and `airo namespace list`
+`nu project` is one: a project is a Namespace, and `nu namespace list`
 still works for the kind. Its `list` and `get` use the same Namespace table.
 
 **A part of a resource that people change by itself is a noun inside the
-resource's noun**: `airo agent skill add SOURCE`. Such a part, like a skill
+resource's noun**: `nu agent skill add SOURCE`. Such a part, like a skill
 in an Agent, is not a kind in the cluster.
 
 - **The resource is a flag named for the outer noun**, with its short form:
   `--agent` or `-a`. It has no default, because the command changes the
-  resource: without the flag, airo asks on a terminal, even when the project
+  resource: without the flag, nu asks on a terminal, even when the project
   has one, and fails elsewhere. It is never a second argument, because
   everything but the one argument is a flag.
 - **Its verbs are `list`, `add` and `remove`**, not `create` and `delete`,
   because they change the outer resource and make or delete none. A verb of
   its own may follow, such as `upgrade`, which moves a pinned version to a
   newer one, as `gh extension upgrade` and `brew upgrade` do.
-- **It takes its plural** like any noun: `airo agent skills list`.
+- **It takes its plural** like any noun: `nu agent skills list`.
 - **It changes only the part it names.** The resource's other fields stay,
-  also those this airo does not know.
+  also those this nu does not know.
 
 **A noun gets a short form when people already know one**, as with familiar kubectl resource names.
 
 - **Take the short form people use elsewhere**, such as kubectl's short
   names and `kubectx`. Do not invent one.
-- **A kind's short names are its CRD's `shortNames`**, not airo's. kubectl,
-  k9s and airo then share them, and a new one needs no new airo. A noun
+- **A kind's short names are its CRD's `shortNames`**, not nu's. kubectl,
+  k9s and nu then share them, and a new one needs no new nu. A noun
   with its own command marks the kind it owns (`generic.Own`), and every
-  name the cluster gives that kind runs the command: `airo ag list` is
-  `airo agent list` once the Agent CRD names `ag`. The cluster is asked only
+  name the cluster gives that kind runs the command: `nu ag list` is
+  `nu agent list` once the Agent CRD names `ag`. The cluster is asked only
   for a first word that is no command, so other commands cost nothing.
-- **People find short names where kubectl users look**: `airo
+- **People find short names where kubectl users look**: `nu
   api-resources`, and the `Aliases:` of the command's help, which asks the
   cluster quietly as a completion does. The root's help asks nothing.
 - **Hard-code a short form only for what is no kind**, such as `ctx` for
-  the hidden `airo context`.
+  the hidden `nu context`.
 - **A noun without a known short form has none.**
 - **The README and the help use the long form**, and name the short one
   once.
@@ -83,38 +83,38 @@ in an Agent, is not a kind in the cluster.
 **A noun's help groups its verbs as kubectl's help does.** The verbs every
 kind has, `list`, `get`, `describe`, `edit` and `delete`, come first under
 Basic Commands, also when the noun replaces one of them with its own, as
-`airo project delete` does. The noun's own verbs follow in groups named
+`nu project delete` does. The noun's own verbs follow in groups named
 for what they are about, such as Agent Commands for `create`, `update`,
 `skill` and `mcp`, and Local Run Commands for `serve` and `connect`. A group of one
-verb is fine. A kind without a command of its own, such as `airo configmap
+verb is fine. A kind without a command of its own, such as `nu configmap
 -h`, shows the same Basic Commands. A noun that is not a kind, such as
-`airo session`, or an inner noun, such as `airo agent skill`, has no Basic
+`nu session`, or an inner noun, such as `nu agent skill`, has no Basic
 Commands and lists its verbs as one group. Add groups with
 `ui.AddCommandGroup`, and the basic verbs with `generic.AddBasic`.
 
 **`get` and `describe` show a resource as kubectl does, and `view` shows it
-the way airo presents it.** `airo agent get` prints the Agent as the cluster
-holds it. `airo session view` prints the conversation, and `airo tenant view`
+the way nu presents it.** `nu agent get` prints the Agent as the cluster
+holds it. `nu session view` prints the conversation, and `nu tenant view`
 the tenant's solutions and capabilities. A noun that has its own
 presentation adds it as `view`.
 
 ## Default task
 
-**A noun's default task is the one thing most people want from it**: `airo
-tunnel 3000` serves a local port. A bare `airo agent` shows its resource commands.
+**A noun's default task is the one thing most people want from it**: `nu
+tunnel 3000` serves a local port. A bare `nu agent` shows its resource commands.
 
-- **Its argument is what the task acts on.** In `airo tunnel 3000 --name my-app`,
+- **Its argument is what the task acts on.** In `nu tunnel 3000 --name my-app`,
   the argument gives the port and the flag names the tunnel.
 - **A noun whose task is to switch to one of its own is the exception.**
-  `airo account NAME`, `airo tenant acme` and `airo project acme-web` select
+  `nu account NAME`, `nu tenant acme` and `nu project acme-web` select
   one, and `-` restores the previous one ([Arguments and flags](#arguments-and-flags)).
-- **A verb wins over an argument.** `airo tenant list` lists tenants.
-  A tenant named `list` is selected with `airo tenant -- list`.
-- **Free-form prompts belong to `airo chat`.** `airo chat list` sends the
-  word `list`. `airo agent list` lists agents, and an unknown agent verb
+- **A verb wins over an argument.** `nu tenant list` lists tenants.
+  A tenant named `list` is selected with `nu tenant -- list`.
+- **Free-form prompts belong to `nu chat`.** `nu chat list` sends the
+  word `list`. `nu agent list` lists agents, and an unknown agent verb
   returns an error.
 - **A missing choice is resolved in the cluster, then by asking.** With no
-  `--agent`, `airo chat` takes the project's only agent, then the one marked
+  `--agent`, `nu chat` takes the project's only agent, then the one marked
   as default with the annotation `airohq.dev/default-agent: "true"`, then
   shows a picker. Where nobody can answer, such as in a script, it stops and
   lists the names. The agent creation wizard asks for the model
@@ -156,7 +156,7 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
   `--no-auth`. The README names the field it sets.
 - **People see account, tenant and project, never kubeconfig words.** An
   account is who signed in: a kubeconfig user, named after the token's
-  email or what `airo login --name` gave, with the email as its tokens'
+  email or what `nu login --name` gave, with the email as its tokens'
   session. A tenant is a context of that user, and a project is its namespace.
   Help, the README and output use only the three words, and never "user",
   which in a kubeconfig is the account. Who the cluster says the account
@@ -166,8 +166,8 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
 - **Name the working scope with `--account`, `--tenant` and `--project`.**
   Each overrides the saved choice for one invocation. The cluster decides
   access.
-- **Switch persistently with `airo account NAME`, `airo tenant NAME` or
-  `airo project NAME`.** Each switches one thing: `airo tenant` stays in the
+- **Switch persistently with `nu account NAME`, `nu tenant NAME` or
+  `nu project NAME`.** Each switches one thing: `nu tenant` stays in the
   current account and never changes it implicitly. Each account remembers
   its last tenant, and each tenant its project.
 - **The three switch alike.** Without a name each shows the picker, a name
@@ -187,32 +187,32 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
   object belongs to its project's tenant (`capsule.clastix.io/tenant` on the
   Namespace), and a cluster-scoped one to the tenant its label names
   (`airohq.dev/tenant`, the platform's rule for tenant-owned kinds). The
-  rule names no kind, so a new tenant-owned kind needs no new airo. It
+  rule names no kind, so a new tenant-owned kind needs no new nu. It
   filters the API's responses in `internal/generic`, so every output format
   shows the same objects. `-A`, `--all-projects`, lists every project of the
   tenant with a `PROJECT` column, and `-T`, `--all-tenants`, every tenant
   with a `TENANT` column. `get NAME`, `describe`, `edit` and `delete` act on
   the named object wherever it belongs: the filter is a view, and the
   cluster decides access.
-- **`airo login` adds whoever confirms in the browser** and never replaces
+- **`nu login` adds whoever confirms in the browser** and never replaces
   another account. It writes a context for each tenant the account belongs
   to and removes those it has left. With one tenant it selects it, with
   several it asks, and scripts pass `--tenant`. An account without tenants,
   such as a platform admin's, works without one.
 - **Use `--name` when a flag names the command's own resource.** For example,
-  `airo tunnel 3000 --name my-app` serves the tunnel named `my-app`.
+  `nu tunnel 3000 --name my-app` serves the tunnel named `my-app`.
 - **When a flag refers to another resource by name, use the target resource's
-  singular noun as the flag.** In `airo agent create --harness claude`,
+  singular noun as the flag.** In `nu agent create --harness claude`,
   `--harness` selects the harness named `claude`. Use the same flag wherever
   another command refers to that resource.
 - **A command that creates or changes resources takes `--dry-run`, and shows
   them with `-o yaml` or `-o json`,** as kubectl's `create`, `patch` and
   `set` do. People think of a command in terms of the resources it makes or
   changes, and a dry run shows them what it means in the Kubernetes API:
-  most of all where one command makes several, as `airo agent create
+  most of all where one command makes several, as `nu agent create
   --local` does, or where a change lands in a field the person did not name,
-  as `airo agent skill add` pins a skill in the Agent's spec. The flag is
-  kubectl's and `airo create`'s: `--dry-run=server` sends each write with
+  as `nu agent skill add` pins a skill in the Agent's spec. The flag is
+  kubectl's and `nu create`'s: `--dry-run=server` sends each write with
   the API's dry run, so the cluster's defaults and admission checks show and
   a refusal is the one the real run would get. `--dry-run=client` builds the
   resources without sending them. A dry run reads what the command reads,
@@ -223,7 +223,7 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
   or `-o json` it prints each resource as it would be after the command, in
   the order the command writes them: one object, or a `List` of several.
   `-o` without `--dry-run` is an error. A command that would then wait or
-  hold a connection, such as `airo tunnel` or `airo agent serve`, stops
+  hold a connection, such as `nu tunnel` or `nu agent serve`, stops
   after printing. `edit` has no dry run, as kubectl's has none: the editor
   shows the change before it is saved. A command builds its writes on the
   `internal/dryrun` client, so that one flag covers them all.
@@ -237,7 +237,7 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
 - **`--wait` waits until the resources are ready**, on every command that
   creates or changes a kind with a Ready condition, with `--timeout`
   (default 5m). A command that starts what makes a resource ready has it
-  too, such as `airo connection install`. Ready is the condition True for the resource's current
+  too, such as `nu connection install`. Ready is the condition True for the resource's current
   generation, as `kubectl wait --for=condition=Ready` reads it, so one
   package, `internal/await`, serves every kind. A command waits for the
   resources of its own kind only, not for others it writes. A kind lists
@@ -268,15 +268,15 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
   agent, such as its skills or a session to resume, completes from the agent
   `--agent` names or the project's only one, and otherwise not at all. A
   name from another agent would not exist in the one named later. An empty
-  completion makes the shell beep, which is the signal: airo prints none.
+  completion makes the shell beep, which is the signal: nu prints none.
 - **Tab offers files only where a path goes.** Cobra offers the directory's
-  files for an argument or flag without a completion; airo offers nothing
+  files for an argument or flag without a completion; nu offers nothing
   there, as kubectl does, so a new name or free text lists no files. A flag
   that takes a path is in `pathFlags` and completes files or directories;
   a test fails for any other argument or flag that would list files.
   kubectl's global flags keep cobra's default, as in kubectl.
 - **The root's help lists no flags**, as kubectl's does: they are the flags
-  of `airo KIND VERB`, which that verb's help shows. `airo options` lists the
+  of `nu KIND VERB`, which that verb's help shows. `nu options` lists the
   global flags.
 
 ## Capabilities and solutions
@@ -284,7 +284,7 @@ tunnel 3000` serves a local port. A bare `airo agent` shows its resource command
 **A command behind a Tenant capability or solution says so before anything
 else.** A tenant turns on features with the labels
 `capabilities.airohq.dev/<name>` and `solutions.airohq.dev/<name>`, which
-`airo tenant` lists. A command, or a flag such as `airo agent create
+`nu tenant` lists. A command, or a flag such as `nu agent create
 --local`, that only works with some of them names all of them:
 
 - **The help starts with them.** The long help opens with
@@ -317,7 +317,7 @@ else.** A tenant turns on features with the labels
   [Cleanup](#cleanup).
 
 **Basic commands that work for every tenant say nothing about
-capabilities.** `airo login`, `airo project`, `list`, `get` and the other
+capabilities.** `nu login`, `nu project`, `list`, `get` and the other
 verbs every kind has need no line in the help, and their refusals need no
 explanation beyond the cluster's.
 
@@ -330,12 +330,12 @@ standard error.** An agent's answer can be piped, and the session's ID does
 not end up in it.
 
 **An ID a command prints is one another command takes as it is.** The
-session ID of `airo chat` and `airo session list` goes into `airo session
-view`, `airo session cancel` and `airo chat -r`.
+session ID of `nu chat` and `nu session list` goes into `nu session
+view`, `nu session cancel` and `nu chat -r`.
 
 ## Terminal
 
-How `airo` looks and behaves when a person sits at it. The models are `gh`
+How `nu` looks and behaves when a person sits at it. The models are `gh`
 for commands that print and end, and Claude Code and Codex for a
 conversation.
 
@@ -358,7 +358,7 @@ a flag. Where nobody can answer, the command stops and names the choices.
 **Creation prompts start with the resource and current project.** Mark each
 question with `?` in the chat prompt's Accent style. Ask only for missing
 input and keep questions on standard error. A manifest supplied to
-`airo create -f` goes directly through kubectl's generic creation path.
+`nu create -f` goes directly through kubectl's generic creation path.
 
 **A command stays in the scrollback.** No full-screen mode. A conversation
 keeps a live region at the bottom, for the input and the status, and what
@@ -460,7 +460,7 @@ Catppuccin Latte on light terminals, the default theme family used by Codex's
 [Markdown renderer][codex-markdown] and [syntax highlighting][codex-syntax].
 Follow [Catppuccin's markup scopes][catppuccin-markup] for document colours and
 use the bundled Catppuccin syntax styles for code. Do not recolour the whole
-theme with Airo's UI accent.
+theme with Nu's UI accent.
 
 | Markdown element | Treatment |
 | --- | --- |
@@ -523,7 +523,7 @@ with its main argument. A result that worked adds nothing; a failed one is a
 line with `✗` in Error. A tool call ends the message before it, and the text
 after it is a new message with its own marker. The agents' API marks only
 tool activity: it does not tell a preamble from the answer, nor carry the
-model's reasoning, so `airo` shows neither as such.
+model's reasoning, so `nu` shows neither as such.
 
 [codex-prompt]: https://github.com/openai/codex/blob/rust-v0.169.0/codex-rs/tui/src/bottom_pane/chat_composer.rs#L4895
 
@@ -586,7 +586,7 @@ past the newest one.
 Only the whole prompts `/help` and `/exit` are reserved: they show help and
 leave the conversation. Other slash-prefixed prompts go to the agent
 unchanged. Arguments and piped input are always prompts, so
-`airo chat /help` sends the literal text. A slash command never adds a
+`nu chat /help` sends the literal text. A slash command never adds a
 second way to manage platform resources; those remain CLI commands.
 
 **A resource looks as kubectl prints it.** `list` and `get` without a name
@@ -609,7 +609,7 @@ Gloss and Glamour. No second one for pickers, prompts or colour.
 
 ### Commands, results and errors
 
-A command that `airo` tells the person to run must not read as one more
+A command that `nu` tells the person to run must not read as one more
 phrase of the sentence around it. `internal/ui` holds the helpers below, so
 a command writes neither the marks nor their style itself.
 
@@ -626,7 +626,7 @@ Created connection acme-slack in tenant acme
   connector: slack
   ! not ready: open the install link
 It works once it is ready. See why with:
-airo connection describe acme-slack
+nu connection describe acme-slack
 ```
 
 **A command inside a sentence is marked.** An error, or a line that cannot
@@ -637,7 +637,7 @@ role takes their place. Resource names and IDs are not marked, unless they
 are part of a command. `ui.Code` marks, and `Styles.Message` renders.
 
 ```text
-Error: connection acme-slack exists: pick another name, or delete it with `airo connection delete acme-slack`
+Error: connection acme-slack exists: pick another name, or delete it with `nu connection delete acme-slack`
 ```
 
 **Muted is for the words around a command, never for the command.** A
@@ -656,7 +656,7 @@ in Default. The marker is there in plain output too.
 **Every command shows an error the same way**: once, on standard error,
 `Error:` in the Error role, then what went wrong, then how to fix it, with
 its commands marked. `ui.PrintError` writes it; a command returns its error
-and lets `airo` print it.
+and lets `nu` print it.
 
 **Help keeps cobra's layout.** Its examples show commands on lines of their
 own, and its prose names commands as words.
@@ -666,7 +666,7 @@ own, and its prose names commands as words.
 **The closing message tells the person how to return.** Take the concrete
 resume command from [Codex's exit summary][codex-exit] and
 [Claude Code's resume hint on exit][claude-exit] as the model. The rules
-below are airo's: a short, useful ending that leaves the answer prominent.
+below are nu's: a short, useful ending that leaves the answer prominent.
 
 **Print it once when the command exits, after removing the live region.**
 Completing a turn in an open conversation returns to the input. The agent's
@@ -703,7 +703,7 @@ An ordinary exit:
 The build fails in the step lint: main.go has an unused import.
 
 Resume this session with:
-airo chat -a reviewer -r 7c9e6679-7425-40de-944b-e07fc1f90ae7
+nu chat -a reviewer -r 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 Detaching from work that is still running:
@@ -713,7 +713,7 @@ I am checking the build logs.
 
 Detached. The agent works on in the cluster.
 Resume this session with:
-airo chat -a reviewer -r 7c9e6679-7425-40de-944b-e07fc1f90ae7
+nu chat -a reviewer -r 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 [codex-exit]: https://github.com/openai/codex/blob/main/codex-rs/tui/src/app/exit_summary.rs
@@ -726,12 +726,12 @@ it when the command cannot.**
 
 | Resource | On exit | Cleanup after interruption |
 | --- | --- | --- |
-| Durable Agent created by `airo agent create --local` | Ctrl-C in `airo agent connect NAME` disconnects the machine. The Agent stays available for reconnection | Deleting the Agent garbage-collects its dedicated relay resources |
-| Temporary Agent created by `airo agent serve`, including with `--name` | The command deletes the Agent | The janitor deletes the expired Agent. Kubernetes garbage-collects its dedicated relay resources whenever the Agent is deleted |
+| Durable Agent created by `nu agent create --local` | Ctrl-C in `nu agent connect NAME` disconnects the machine. The Agent stays available for reconnection | Deleting the Agent garbage-collects its dedicated relay resources |
+| Temporary Agent created by `nu agent serve`, including with `--name` | The command deletes the Agent | The janitor deletes the expired Agent. Kubernetes garbage-collects its dedicated relay resources whenever the Agent is deleted |
 | Codex or Claude subscription login | The container sandbox prepares credentials before `serve` creates an Agent or `connect` starts serving. The engine keeps them for later workers. | The user can remove the provider’s credential volume printed at sign-in |
 | Host directory shared with `--workspace` | Edits remain on the host | Owned by the user |
-| Temporary volume of `airo agent serve` | Remove the volume after the supervisor stops | The next serving process in the same project and engine can reclaim an abandoned volume after its Agent disappears |
-| Created for the task, such as the Tunnel of `airo tunnel 3000` | The command deletes it | The cluster deletes it soon after the command is gone, also when the process was killed |
+| Temporary volume of `nu agent serve` | Remove the volume after the supervisor stops | The next serving process in the same project and engine can reclaim an abandoned volume after its Agent disappears |
+| Created for the task, such as the Tunnel of `nu tunnel 3000` | The command deletes it | The cluster deletes it soon after the command is gone, also when the process was killed |
 | Outlives the terminal, such as an agent's session | Ctrl-C detaches, the work goes on | Its own system archives it after a longer time |
 | Existed before the command | Left as it is | None |
 
@@ -749,42 +749,42 @@ conditions:
   ConfigMap in the project, not from a flag or a built-in URL. An address
   that is not `https` is refused, because the call carries the person's
   token.
-- **The caller is the person signed in with `airo login`.** No self-declared
+- **The caller is the person signed in with `nu login`.** No self-declared
   identity.
 
 **A token for another API comes from the same sign-in.** An API that takes
 an access token of its own, such as an MCP's address, names the audience in
-the cluster, in the resource's status. `airo` fetches that token with the
+the cluster, in the resource's status. `nu` fetches that token with the
 sign-in's refresh token at the issuer the kubeconfig names, and caches it
 next to the sign-in's other tokens until shortly before it expires. The
 refresh token rotates and kubectl's credential plugin shares it, so every
 refresh holds the cache's lock: one process refreshes and the others read
 what it saved. A token is never printed, logged or put in a URL. The one
-command that prints one, `airo mcp headers`, is the helper another program
+command that prints one, `nu mcp headers`, is the helper another program
 runs for exactly that, and is hidden.
 
 **One package knows the identity provider.** Linking a person's account at
 an external service is the identity provider's own API, not the cluster's.
 `internal/myaccount` speaks Auth0's My Account API, and holds the one
-address `airo` derives instead of reading: the issuer's with `me/` added.
-Nothing else in `airo` may depend on which identity provider the platform
+address `nu` derives instead of reading: the issuer's with `me/` added.
+Nothing else in `nu` may depend on which identity provider the platform
 uses. Another provider gets another package like it.
 
-**A helper another program runs never asks a person.** `airo mcp headers`,
-like `airo credential` in a completion, opens no browser and prompts for
+**A helper another program runs never asks a person.** `nu mcp headers`,
+like `nu credential` in a completion, opens no browser and prompts for
 nothing: it prints its answer on standard output and nothing else, or fails
 with one line on standard error.
 
-**`airo` changes another program's configuration only through that program,
-and only what it added.** `airo mcp install` adds an MCP server to Claude
-Code with `claude mcp add-json`, and records it in `airo/mcp.json` in the
+**`nu` changes another program's configuration only through that program,
+and only what it added.** `nu mcp install` adds an MCP server to Claude
+Code with `claude mcp add-json`, and records it in `nu/mcp.json` in the
 user's configuration directory. Every later change, such as the switch of
 an account or a tenant, touches only the entries recorded there. An entry
 the person made stays, also under the same name.
 
 **Public services outside the platform may have a built-in address** when
 the call carries no credentials and holds nothing of the project. Pinning a
-skill reads its Git host or registry, and `airo agent skill search` asks a
+skill reads its Git host or registry, and `nu agent skill search` asks a
 public directory of skills such as skills.sh. Such a call sends only what
 the person typed, such as a source or search words, and an answer from it
 is data: text shown on the terminal is stripped of control characters.

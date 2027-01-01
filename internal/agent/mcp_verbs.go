@@ -20,14 +20,14 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/mcp"
-	"github.com/airohq/airo-cli/internal/picker"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/mcp"
+	"github.com/nukindinc/nu-cli/internal/picker"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
-// The verbs of airo agent mcp need the agents and what an MCP needs.
+// The verbs of nu agent mcp need the agents and what an MCP needs.
 var needsAgentMCPs = ui.Requirements{Capabilities: []string{"agents", "connections", "mcp"}}
 
 // usedMCP is the MCP a tools entry of an Agent names, or "" for a tool that
@@ -64,7 +64,7 @@ func listMCPs(ctx context.Context, out, errOut io.Writer, c client.Client, ns, a
 	}
 	used := usedMCPs(entries)
 	if len(used) == 0 {
-		ui.Next(errOut, fmt.Sprintf("Agent %s uses no MCP. Add one with:", agent), "airo agent mcp add MCP --agent "+agent)
+		ui.Next(errOut, fmt.Sprintf("Agent %s uses no MCP. Add one with:", agent), "nu agent mcp add MCP --agent "+agent)
 		return nil
 	}
 	refs, err := mcp.List(ctx, c, ns)
@@ -158,7 +158,7 @@ func pickMCP(ctx context.Context, c client.Client, ns string, args []string, ask
 	if len(args) > 0 {
 		name := strings.TrimSpace(args[0])
 		if name == "" {
-			return "", errors.New("MCP is empty: name an MCP of the project, which `airo mcp list` shows")
+			return "", errors.New("MCP is empty: name an MCP of the project, which `nu mcp list` shows")
 		}
 		return name, nil
 	}
@@ -167,7 +167,7 @@ func pickMCP(ctx context.Context, c client.Client, ns string, args []string, ask
 		return "", err
 	}
 	if len(refs) == 0 {
-		return "", fmt.Errorf("project %s has no mcp: make one with `airo mcp create`", ns)
+		return "", fmt.Errorf("project %s has no mcp: make one with `nu mcp create`", ns)
 	}
 	// Only the MCPs that agents can use are offered.
 	names := make([]string, 0, len(refs))
@@ -177,7 +177,7 @@ func pickMCP(ctx context.Context, c client.Client, ns string, args []string, ask
 		}
 	}
 	if len(names) == 0 {
-		return "", fmt.Errorf("project %s has no mcp that agents can use: `airo mcp list` shows the callers of each", ns)
+		return "", fmt.Errorf("project %s has no mcp that agents can use: `nu mcp list` shows the callers of each", ns)
 	}
 	if ask == nil {
 		return "", fmt.Errorf("name the MCP to add: project %s has %s", ns, strings.Join(names, ", "))
@@ -194,22 +194,22 @@ func newMCPCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Long: `Mcp lists, adds and removes the MCPs an Agent uses.
 
 An MCP of a project allows tools of one of the tenant's Connections, and
-airo mcp makes and lists them. An Agent that uses one calls those tools as
+nu mcp makes and lists them. An Agent that uses one calls those tools as
 the connector's app, such as a GitHub App, and needs no credential of its
 own. The Agent names the MCP in its tools, and the verbs change only those
 entries.
 
-Every verb acts on the Agent named with --agent (-a). Unlike airo chat, it
+Every verb acts on the Agent named with --agent (-a). Unlike nu chat, it
 has no default agent, because add and remove change the Agent: without
---agent, airo asks on a terminal and fails elsewhere.`,
-		Example: `  airo agent mcp list -a triager
-  airo agent mcp add github-issues -a triager
-  airo agent mcp remove github-issues -a triager`,
+--agent, nu asks on a terminal and fails elsewhere.`,
+		Example: `  nu agent mcp list -a triager
+  nu agent mcp add github-issues -a triager
+  nu agent mcp remove github-issues -a triager`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()
 			}
-			return fmt.Errorf("unknown mcp verb %q: see `airo agent mcp --help` for verbs", args[0])
+			return fmt.Errorf("unknown mcp verb %q: see `nu agent mcp --help` for verbs", args[0])
 		},
 	}
 
@@ -243,10 +243,10 @@ has no default agent, because add and remove change the Agent: without
 		Aliases: []string{"a"},
 		Short:   "Let the agent use an MCP of its project",
 		Long: `Add puts an MCP of the project in the Agent's tools. The project must have
-the MCP: airo mcp list shows them. An MCP that is not ready is added, and
+the MCP: nu mcp list shows them. An MCP that is not ready is added, and
 the agent can use it once it is.
 
-Without MCP, airo asks on a terminal which of the project's MCPs to add, of
+Without MCP, nu asks on a terminal which of the project's MCPs to add, of
 those that agents can use, and fails elsewhere.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

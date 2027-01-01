@@ -17,8 +17,8 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/airohq/airo-cli/internal/picker"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/picker"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // run signs in whoever confirms in the browser. That person is the account:
@@ -26,7 +26,7 @@ import (
 // written again.
 func run(ctx context.Context, in io.Reader, out, prompt io.Writer, flags *genericclioptions.ConfigFlags, p platform, name, tenant string) error {
 	if *flags.Context != "" {
-		return errors.New("airo login names its entries after your account and tenants: choose a tenant with `--tenant`")
+		return errors.New("nu login names its entries after your account and tenants: choose a tenant with `--tenant`")
 	}
 	expected := *flags.AuthInfoName
 	access := flags.ToRawKubeConfigLoader().ConfigAccess()
@@ -64,7 +64,7 @@ func run(ctx context.Context, in io.Reader, out, prompt io.Writer, flags *generi
 	source := &clientcmdapi.Context{Cluster: cluster, AuthInfo: account}
 
 	// Ask the API server who the token is. The token is passed directly, so
-	// this works before airo is on the PATH for the exec plugin.
+	// this works before nu is on the PATH for the exec plugin.
 	probe := cfg.DeepCopy()
 	probe.Contexts[account] = source
 	rc, err := clientcmd.NewNonInteractiveClientConfig(*probe, account, &clientcmd.ConfigOverrides{}, access).ClientConfig()
@@ -154,13 +154,13 @@ func run(ctx context.Context, in io.Reader, out, prompt io.Writer, flags *generi
 	writeSelection(out, tenant, cfg.Contexts[cfg.CurrentContext].Namespace)
 	fmt.Fprintf(out, "  groups:    %s\n", strings.Join(who.Groups, ", "))
 	if len(memberships) > 1 {
-		ui.Next(out, fmt.Sprintf("Your tenants: %s. Switch with:", strings.Join(memberships, ", ")), "airo tenant NAME")
+		ui.Next(out, fmt.Sprintf("Your tenants: %s. Switch with:", strings.Join(memberships, ", ")), "nu tenant NAME")
 	}
 	if all := accounts(cfg); len(all) > 1 {
-		ui.Next(out, fmt.Sprintf("Your accounts: %s. Switch with:", strings.Join(all, ", ")), "airo account NAME")
+		ui.Next(out, fmt.Sprintf("Your accounts: %s. Switch with:", strings.Join(all, ", ")), "nu account NAME")
 	}
-	if _, err := exec.LookPath("airo"); err != nil {
-		fmt.Fprintln(prompt, "airo is not on your PATH. The kubeconfig runs it by name, so add it there.")
+	if _, err := exec.LookPath("nu"); err != nil {
+		fmt.Fprintln(prompt, "nu is not on your PATH. The kubeconfig runs it by name, so add it there.")
 	}
 	return nil
 }
@@ -221,7 +221,7 @@ func platformOf(cfg *clientcmdapi.Config, p platform) (string, oidc, error) {
 }
 
 // clusterFor returns the cluster entry with the address, or a new one named
-// airo, or after the address's host when airo is taken.
+// nu, or after the address's host when nu is taken.
 func clusterFor(cfg *clientcmdapi.Config, server string) string {
 	for _, name := range slices.Sorted(maps.Keys(cfg.Clusters)) {
 		if cfg.Clusters[name].Server == server {

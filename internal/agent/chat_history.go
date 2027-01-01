@@ -7,7 +7,7 @@ import (
 	"io"
 	"sort"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // history reads the saved conversation through the same API as session view.
@@ -16,7 +16,7 @@ func (s *session) history(ctx context.Context) ([]Turn, error) {
 	api := &API{ns: s.ns, a2a: s.api}
 	turns, err := api.Turns(ctx, s.agent, s.id, true)
 	if errors.Is(err, ErrNotFound) || (err == nil && len(turns) == 0) {
-		return nil, fmt.Errorf("no session %s of yours with agent %s in project %s: see yours with `airo session list`", s.id, s.agent, s.ns)
+		return nil, fmt.Errorf("no session %s of yours with agent %s in project %s: see yours with `nu session list`", s.id, s.agent, s.ns)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("load session %s: %w", s.id, err)

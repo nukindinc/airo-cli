@@ -1,6 +1,6 @@
 package login
 
-// airo account, airo tenant and airo project work the same way: without a
+// nu account, nu tenant and nu project work the same way: without a
 // name they offer a picker, a name switches, "-" switches back, and list
 // shows the choices with the current one marked. This file holds what the
 // three share.
@@ -19,8 +19,8 @@ import (
 	"k8s.io/cli-runtime/pkg/printers"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/airohq/airo-cli/internal/picker"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/picker"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // writeWhere prints where the context's commands work: its account, tenant
@@ -69,7 +69,7 @@ func previousOf(kind, target string, store previousStore) (string, error) {
 	if previous := store.get(); previous != "" {
 		return previous, nil
 	}
-	return "", fmt.Errorf("this machine remembers no previous %s: name one, or choose with airo %s", kind, kind)
+	return "", fmt.Errorf("this machine remembers no previous %s: name one, or choose with nu %s", kind, kind)
 }
 
 // newPreviousIn remembers the kind's choice the person switched away from,
@@ -80,7 +80,7 @@ func newPreviousIn(kind, key string) (previousStore, error) {
 	if err != nil {
 		return previousStore{}, err
 	}
-	path := filepath.Join(dir, "airo", "previous-"+kind)
+	path := filepath.Join(dir, "nu", "previous-"+kind)
 	if key != "" {
 		path = filepath.Join(path, base64.RawURLEncoding.EncodeToString([]byte(key)))
 	}
@@ -93,7 +93,7 @@ func rememberPrevious(store previousStore, kind, from, to string) error {
 		return nil
 	}
 	if err := store.put(from); err != nil {
-		return fmt.Errorf("switched to %s %s, but could not remember %s for airo %s -: %w", kind, to, from, kind, err)
+		return fmt.Errorf("switched to %s %s, but could not remember %s for nu %s -: %w", kind, to, from, kind, err)
 	}
 	return nil
 }

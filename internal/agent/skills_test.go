@@ -14,9 +14,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/registry"
-	"github.com/airohq/airo-cli/internal/skill"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/registry"
+	"github.com/nukindinc/nu-cli/internal/skill"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 const (
@@ -167,7 +167,7 @@ func TestSkillAddUpgradeRemove(t *testing.T) {
 	if err := listSkills(ctx, &out, &out, c, "team", "my-agent"); err != nil {
 		t.Fatal(err)
 	}
-	for _, line := range []string{"NAME", "pdf    default   " + repo, "docs   v2        " + repo, "s3     -         a source airo does not read"} {
+	for _, line := range []string{"NAME", "pdf    default   " + repo, "docs   v2        " + repo, "s3     -         a source nu does not read"} {
 		if !strings.Contains(out.String(), line) {
 			t.Errorf("list output %q lacks %q", out.String(), line)
 		}
@@ -270,7 +270,7 @@ func TestPinForAddChoosesSkillsAsNpxSkills(t *testing.T) {
 		{"org/repo@pdf", addOptions{skills: []string{"docx"}}, nil, []string{"pdf=skills/pdf", "docx=skills/docx"}},
 		{"org/repo", addOptions{all: true}, nil, []string{"docx=skills/docx", "frontend-design=skills/frontend", "pdf=skills/pdf"}},
 		{"org/repo", addOptions{skills: []string{"*"}}, nil, []string{"docx=skills/docx", "frontend-design=skills/frontend", "pdf=skills/pdf"}},
-		// On a terminal, airo asks which skill of several.
+		// On a terminal, nu asks which skill of several.
 		{"org/repo", addOptions{}, pick, []string{"pdf=skills/pdf"}},
 		{"org/repo", addOptions{skills: []string{"pdf"}, rename: "papers"}, nil, []string{"papers=skills/pdf"}},
 		{"papers=org/repo@pdf", addOptions{}, nil, []string{"papers=skills/pdf"}},

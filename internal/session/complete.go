@@ -8,8 +8,8 @@ import (
 	"github.com/spf13/cobra"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 
-	"github.com/airohq/airo-cli/internal/agent"
-	"github.com/airohq/airo-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/agent"
+	"github.com/nukindinc/nu-cli/internal/generic"
 )
 
 // descriptionWidth is how much of a session's first prompt its completion

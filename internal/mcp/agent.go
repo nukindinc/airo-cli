@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/airohq/airo-cli/internal/login"
+	"github.com/nukindinc/nu-cli/internal/login"
 )
 
 // localAgent is the configuration of the agent on this machine that MCPs
-// are installed into. Claude Code is the one airo supports.
+// are installed into. Claude Code is the one nu supports.
 type localAgent interface {
 	// Available reports whether the agent is installed on this machine.
 	Available() bool
@@ -37,7 +37,7 @@ const agentTimeout = 30 * time.Second
 var newAgent = func() localAgent { return claudeCode{} }
 
 // claudeCode changes Claude Code's user-scope MCP servers through its own
-// CLI, so airo never writes Claude Code's files.
+// CLI, so nu never writes Claude Code's files.
 type claudeCode struct{}
 
 func (claudeCode) Available() bool {
@@ -80,12 +80,12 @@ func firstLine(text string, err error) string {
 	return err.Error()
 }
 
-// executable is the path of this airo, which the agent runs for the
+// executable is the path of this nu, which the agent runs for the
 // headers. A variable so that a test names its own.
 var executable = os.Executable
 
 // definition is the MCP server as the agent stores it: an HTTP server whose
-// Authorization header comes from airo each time the agent connects. The
+// Authorization header comes from nu each time the agent connects. The
 // helper names the account by its context, so the token is that person's
 // whoever is active when the agent runs it.
 func definition(e installed) (string, error) {
@@ -122,7 +122,7 @@ func shellQuote(word string) string {
 
 // Follow makes the MCPs installed into the local agent follow the active
 // account and tenant: login.AfterSwitch calls it with the kubeconfig's new
-// current context. It removes from the agent the entries airo added for
+// current context. It removes from the agent the entries nu added for
 // other contexts and adds those recorded for this one. A switch never
 // fails because of it: what goes wrong is a note on errOut.
 func Follow(errOut io.Writer) {

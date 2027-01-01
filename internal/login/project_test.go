@@ -17,7 +17,7 @@ import (
 )
 
 // projectFixture is contextFixture with a cluster that lists the projects
-// airo-web and airo-default, in that order, and a store for each context.
+// nu-web and nu-default, in that order, and a store for each context.
 func projectFixture(t *testing.T) (clientcmd.ConfigAccess, func(string) (previousStore, error), projectLister) {
 	t.Helper()
 	access, _ := contextFixture(t)
@@ -25,7 +25,7 @@ func projectFixture(t *testing.T) (clientcmd.ConfigAccess, func(string) (previou
 	storeFor := func(context string) (previousStore, error) {
 		return previousStore{path: filepath.Join(dir, base64.RawURLEncoding.EncodeToString([]byte(context)))}, nil
 	}
-	return access, storeFor, projectsOf("airo-web", "airo-default")
+	return access, storeFor, projectsOf("nu-web", "nu-default")
 }
 
 // projectsOf lists the names as Namespaces.
@@ -57,30 +57,30 @@ func projectOf(t *testing.T, access clientcmd.ConfigAccess, context string) stri
 func TestSwitchProjectAndBack(t *testing.T) {
 	access, storeFor, list := projectFixture(t)
 	where := func(project string) string {
-		return "Account: airo\nTenant:  none\nProject: " + project + "\n"
+		return "Account: nu\nTenant:  none\nProject: " + project + "\n"
 	}
 	for _, step := range []struct {
 		target, want, out string
 	}{
-		{"airo-web", "airo-web", where("airo-web")},
-		{"-", "airo-default", where("airo-default")},
-		{"-", "airo-web", where("airo-web")},
-		// Nothing changes, so "-" still leads back to airo-default.
-		{"airo-web", "airo-web", "Already in project airo-web\n"},
-		{"-", "airo-default", where("airo-default")},
+		{"nu-web", "nu-web", where("nu-web")},
+		{"-", "nu-default", where("nu-default")},
+		{"-", "nu-web", where("nu-web")},
+		// Nothing changes, so "-" still leads back to nu-default.
+		{"nu-web", "nu-web", "Already in project nu-web\n"},
+		{"-", "nu-default", where("nu-default")},
 	} {
 		var out bytes.Buffer
 		if err := switchProject(context.Background(), &out, access, "", storeFor, list, step.target, nil, ""); err != nil {
 			t.Fatalf("switch to %q: %v", step.target, err)
 		}
-		if got := projectOf(t, access, "airo"); got != step.want {
+		if got := projectOf(t, access, "nu"); got != step.want {
 			t.Fatalf("after %q the project is %q, want %q", step.target, got, step.want)
 		}
 		if out.String() != step.out {
 			t.Errorf("after %q the output is %q, want %q", step.target, out.String(), step.out)
 		}
 	}
-	if got := currentContext(t, access); got != "airo" {
+	if got := currentContext(t, access); got != "nu" {
 		t.Errorf("the context is %q, want it unchanged", got)
 	}
 }
@@ -122,12 +122,12 @@ func TestSwitchProjectOfAnotherContext(t *testing.T) {
 	if got := projectOf(t, access, "customer"); got != "customer-web" {
 		t.Errorf("the project of customer is %q, want customer-web", got)
 	}
-	if got := projectOf(t, access, "airo"); got != "airo-default" {
-		t.Errorf("the project of airo is %q, want it unchanged", got)
+	if got := projectOf(t, access, "nu"); got != "nu-default" {
+		t.Errorf("the project of nu is %q, want it unchanged", got)
 	}
 	err := switchProject(context.Background(), &bytes.Buffer{}, access, "", storeFor, list, "-", nil, "")
 	if err == nil || !strings.Contains(err.Error(), "remembers no previous project") {
-		t.Errorf("airo project - in the context airo: error = %v, want none remembered", err)
+		t.Errorf("nu project - in the context nu: error = %v, want none remembered", err)
 	}
 }
 
@@ -140,13 +140,13 @@ func TestSwitchProjectRefuses(t *testing.T) {
 		list                  projectLister
 		want                  string
 	}{
-		{"an unknown name", "", "nope", nil, `you have no project "nope": your projects are airo-default, airo-web`},
+		{"an unknown name", "", "nope", nil, `you have no project "nope": your projects are nu-default, nu-web`},
 		{"back with nothing remembered", "", "-", nil, "remembers no previous project"},
-		{"no name and nobody to ask", "", "", nil, "name the project to switch to: airo-default, airo-web"},
-		{"a context of another cluster", "kind", "airo-web", nil, `context "kind" does not sign in through the platform`},
-		{"an unknown context", "nope", "airo-web", nil, `the kubeconfig has no context "nope"`},
-		{"a cluster that lists no project", "", "airo-web", projectsOf(), "you have no project"},
-		{"a cluster that refuses the list", "", "airo-web", forbidden, "namespaces is forbidden"},
+		{"no name and nobody to ask", "", "", nil, "name the project to switch to: nu-default, nu-web"},
+		{"a context of another cluster", "kind", "nu-web", nil, `context "kind" does not sign in through the platform`},
+		{"an unknown context", "nope", "nu-web", nil, `the kubeconfig has no context "nope"`},
+		{"a cluster that lists no project", "", "nu-web", projectsOf(), "you have no project"},
+		{"a cluster that refuses the list", "", "nu-web", forbidden, "namespaces is forbidden"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			access, storeFor, list := projectFixture(t)
@@ -157,7 +157,7 @@ func TestSwitchProjectRefuses(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("error = %v, want it to contain %q", err, tc.want)
 			}
-			if got := projectOf(t, access, "airo"); got != "airo-default" {
+			if got := projectOf(t, access, "nu"); got != "nu-default" {
 				t.Errorf("the project is %q, want it unchanged", got)
 			}
 		})
@@ -167,16 +167,16 @@ func TestSwitchProjectRefuses(t *testing.T) {
 func TestSwitchProjectAsks(t *testing.T) {
 	access, storeFor, list := projectFixture(t)
 	ask := func(names []string, current int) (string, error) {
-		if strings.Join(names, ",") != "airo-default,airo-web" || current != 0 {
-			t.Errorf("asked with %v and current %d, want the projects with airo-default as the current one", names, current)
+		if strings.Join(names, ",") != "nu-default,nu-web" || current != 0 {
+			t.Errorf("asked with %v and current %d, want the projects with nu-default as the current one", names, current)
 		}
-		return "airo-web", nil
+		return "nu-web", nil
 	}
 	if err := switchProject(context.Background(), &bytes.Buffer{}, access, "", storeFor, list, "", ask, ""); err != nil {
 		t.Fatal(err)
 	}
-	if got := projectOf(t, access, "airo"); got != "airo-web" {
-		t.Errorf("the project is %q, want airo-web", got)
+	if got := projectOf(t, access, "nu"); got != "nu-web" {
+		t.Errorf("the project is %q, want nu-web", got)
 	}
 
 	// Leaving the picker changes nothing.
@@ -185,8 +185,8 @@ func TestSwitchProjectAsks(t *testing.T) {
 	if err := switchProject(context.Background(), &out, access, "", storeFor, list, "", none, ""); err != nil {
 		t.Fatal(err)
 	}
-	if got := projectOf(t, access, "airo"); got != "airo-web" || out.Len() != 0 {
-		t.Errorf("the project is %q and the output %q, want airo-web and none", got, out.String())
+	if got := projectOf(t, access, "nu"); got != "nu-web" || out.Len() != 0 {
+		t.Errorf("the project is %q and the output %q, want nu-web and none", got, out.String())
 	}
 }
 
@@ -201,26 +201,26 @@ func TestCreateProject(t *testing.T) {
 	list := func(ctx context.Context) (*unstructured.UnstructuredList, error) {
 		looks++
 		if looks < 2 {
-			return projectsOf("airo-default")(ctx)
+			return projectsOf("nu-default")(ctx)
 		}
-		return projectsOf("airo-default", "airo-web")(ctx)
+		return projectsOf("nu-default", "nu-web")(ctx)
 	}
-	if err := createProject(context.Background(), &out, "airo-web", create, list, time.Minute, "airo project airo-web"); err != nil {
+	if err := createProject(context.Background(), &out, "nu-web", create, list, time.Minute, "nu project nu-web"); err != nil {
 		t.Fatal(err)
 	}
-	if created != "airo-web" || looks != 2 {
-		t.Errorf("created %q after %d looks, want airo-web and 2", created, looks)
+	if created != "nu-web" || looks != 2 {
+		t.Errorf("created %q after %d looks, want nu-web and 2", created, looks)
 	}
-	if want := "Created project airo-web\nWork in it with:\nairo project airo-web\n"; out.String() != want {
+	if want := "Created project nu-web\nWork in it with:\nnu project nu-web\n"; out.String() != want {
 		t.Errorf("the output is %q, want %q", out.String(), want)
 	}
 
 	// A cluster that does not list it in time.
 	out.Reset()
-	if err := createProject(context.Background(), &out, "airo-web", create, projectsOf("airo-default"), 0, "airo project airo-web"); err != nil {
+	if err := createProject(context.Background(), &out, "nu-web", create, projectsOf("nu-default"), 0, "nu project nu-web"); err != nil {
 		t.Fatal(err)
 	}
-	if want := "Created project airo-web\nThe platform does not list it yet. In a moment, work in it with:\nairo project airo-web\n"; out.String() != want {
+	if want := "Created project nu-web\nThe platform does not list it yet. In a moment, work in it with:\nnu project nu-web\n"; out.String() != want {
 		t.Errorf("the output is %q, want %q", out.String(), want)
 	}
 
@@ -229,14 +229,14 @@ func TestCreateProject(t *testing.T) {
 		err  error
 		want string
 	}{
-		{"a name that exists", apierrors.NewAlreadyExists(namespacesResource, "airo-web"), "named airo-web exists already"},
+		{"a name that exists", apierrors.NewAlreadyExists(namespacesResource, "nu-web"), "named nu-web exists already"},
 		// The platform's admission says why, such as a name without the
 		// tenant's prefix or a full quota.
-		{"a name the platform refuses", apierrors.NewForbidden(namespacesResource, "x", errors.New("must start with 'airo-'")), "must start with 'airo-'"},
+		{"a name the platform refuses", apierrors.NewForbidden(namespacesResource, "x", errors.New("must start with 'nu-'")), "must start with 'nu-'"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			create := func(context.Context, string) error { return tc.err }
-			err := createProject(context.Background(), &bytes.Buffer{}, "airo-web", create, projectsOf(), 0, "airo project airo-web")
+			err := createProject(context.Background(), &bytes.Buffer{}, "nu-web", create, projectsOf(), 0, "nu project nu-web")
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("error = %v, want it to contain %q", err, tc.want)
 			}
@@ -250,58 +250,58 @@ func TestSwitchAfterProjectDeletion(t *testing.T) {
 		return func(context.Context) (string, error) { return project, nil }
 	}
 	noDefault := defaultIs("")
-	// The cluster lists airo-web, airo-default and airo-test; it still does
+	// The cluster lists nu-web, nu-default and nu-test; it still does
 	// right after a delete, while the namespace terminates.
-	list := projectsOf("airo-web", "airo-default", "airo-test")
+	list := projectsOf("nu-web", "nu-default", "nu-test")
 
 	t.Run("another project", func(t *testing.T) {
 		access, storeFor, _ := projectFixture(t)
 		var out bytes.Buffer
-		if err := switchAfterProjectDeletion(ctx, &out, access, "", "airo-web", storeFor, list, noDefault); err != nil {
+		if err := switchAfterProjectDeletion(ctx, &out, access, "", "nu-web", storeFor, list, noDefault); err != nil {
 			t.Fatal(err)
 		}
-		if out.Len() != 0 || projectOf(t, access, "airo") != "airo-default" {
-			t.Errorf("said %q, project %q; want no switch from airo-default", out.String(), projectOf(t, access, "airo"))
+		if out.Len() != 0 || projectOf(t, access, "nu") != "nu-default" {
+			t.Errorf("said %q, project %q; want no switch from nu-default", out.String(), projectOf(t, access, "nu"))
 		}
 	})
 
 	t.Run("the current one goes back to the previous", func(t *testing.T) {
 		access, storeFor, _ := projectFixture(t)
-		if err := switchProject(ctx, &bytes.Buffer{}, access, "", storeFor, list, "airo-test", nil, ""); err != nil {
+		if err := switchProject(ctx, &bytes.Buffer{}, access, "", storeFor, list, "nu-test", nil, ""); err != nil {
 			t.Fatal(err)
 		}
 		var out bytes.Buffer
-		if err := switchAfterProjectDeletion(ctx, &out, access, "", "airo-test", storeFor, list, defaultIs("airo-web")); err != nil {
+		if err := switchAfterProjectDeletion(ctx, &out, access, "", "nu-test", storeFor, list, defaultIs("nu-web")); err != nil {
 			t.Fatal(err)
 		}
-		if want := "Switched to project airo-default\n"; out.String() != want {
+		if want := "Switched to project nu-default\n"; out.String() != want {
 			t.Errorf("the output is %q, want %q", out.String(), want)
 		}
-		if got := projectOf(t, access, "airo"); got != "airo-default" {
-			t.Errorf("the project is %q, want airo-default", got)
+		if got := projectOf(t, access, "nu"); got != "nu-default" {
+			t.Errorf("the project is %q, want nu-default", got)
 		}
 		// "-" does not lead back to the deleted project.
 		err := switchProject(ctx, &bytes.Buffer{}, access, "", storeFor, list, "-", nil, "")
 		if err == nil || !strings.Contains(err.Error(), "remembers no previous project") {
-			t.Errorf("airo project - after the delete: %v, want nothing remembered", err)
+			t.Errorf("nu project - after the delete: %v, want nothing remembered", err)
 		}
 	})
 
 	t.Run("the current one without a previous goes to the default", func(t *testing.T) {
 		access, storeFor, _ := projectFixture(t)
 		var out bytes.Buffer
-		if err := switchAfterProjectDeletion(ctx, &out, access, "", "airo-default", storeFor, list, defaultIs("airo-web")); err != nil {
+		if err := switchAfterProjectDeletion(ctx, &out, access, "", "nu-default", storeFor, list, defaultIs("nu-web")); err != nil {
 			t.Fatal(err)
 		}
-		if want := "Switched to project airo-web\n"; out.String() != want {
+		if want := "Switched to project nu-web\n"; out.String() != want {
 			t.Errorf("the output is %q, want %q", out.String(), want)
 		}
 	})
 
 	for name, fallback := range map[string]func(context.Context) (string, error){
 		"no default":                          noDefault,
-		"the default is the deleted one":      defaultIs("airo-default"),
-		"a default the cluster does not list": defaultIs("airo-gone"),
+		"the default is the deleted one":      defaultIs("nu-default"),
+		"a default the cluster does not list": defaultIs("nu-gone"),
 		"the identity cannot be read": func(context.Context) (string, error) {
 			return "", errors.New("unauthorized")
 		},
@@ -309,13 +309,13 @@ func TestSwitchAfterProjectDeletion(t *testing.T) {
 		t.Run("the current one, and "+name, func(t *testing.T) {
 			access, storeFor, _ := projectFixture(t)
 			var out bytes.Buffer
-			if err := switchAfterProjectDeletion(ctx, &out, access, "", "airo-default", storeFor, list, fallback); err != nil {
+			if err := switchAfterProjectDeletion(ctx, &out, access, "", "nu-default", storeFor, list, fallback); err != nil {
 				t.Fatal(err)
 			}
-			if want := "Your commands still work in it. Choose another with:\nairo project\n"; out.String() != want {
+			if want := "Your commands still work in it. Choose another with:\nnu project\n"; out.String() != want {
 				t.Errorf("the output is %q, want %q", out.String(), want)
 			}
-			if got := projectOf(t, access, "airo"); got != "airo-default" {
+			if got := projectOf(t, access, "nu"); got != "nu-default" {
 				t.Errorf("the project is %q, want it unchanged", got)
 			}
 		})
@@ -331,8 +331,8 @@ func TestSwitchAfterProjectDeletion(t *testing.T) {
 		if got := projectOf(t, access, "customer"); got != "customer-web" {
 			t.Errorf("the project of customer is %q, want customer-web", got)
 		}
-		if got := projectOf(t, access, "airo"); got != "airo-default" {
-			t.Errorf("the project of airo is %q, want it unchanged", got)
+		if got := projectOf(t, access, "nu"); got != "nu-default" {
+			t.Errorf("the project of nu is %q, want it unchanged", got)
 		}
 	})
 

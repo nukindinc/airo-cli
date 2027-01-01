@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-// installed is one MCP that airo added to the local agent's configuration.
+// installed is one MCP that nu added to the local agent's configuration.
 type installed struct {
 	// Context is the kubeconfig context of the account and tenant it was
 	// installed for.
@@ -24,7 +24,7 @@ type installed struct {
 	Added bool `json:"added"`
 }
 
-// state is the file with what airo installed on this machine. airo changes
+// state is the file with what nu installed on this machine. nu changes
 // only the entries of the agent's configuration that are recorded here.
 type state struct {
 	path      string
@@ -38,7 +38,7 @@ var statePath = func() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "airo", "mcp.json"), nil
+	return filepath.Join(dir, "nu", "mcp.json"), nil
 }
 
 // loadState reads the state file. A missing file is an empty state.
@@ -69,8 +69,8 @@ func (s *state) save() error {
 	if err != nil {
 		return err
 	}
-	// Written whole and then renamed, so a crash or a second airo never
-	// leaves half a file, and airo keeps knowing which entries are its own.
+	// Written whole and then renamed, so a crash or a second nu never
+	// leaves half a file, and nu keeps knowing which entries are its own.
 	tmp, err := os.CreateTemp(filepath.Dir(s.path), filepath.Base(s.path)+".*")
 	if err != nil {
 		return err

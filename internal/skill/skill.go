@@ -1,4 +1,4 @@
-// Package skill reads the skill sources people give airo and pins them to
+// Package skill reads the skill sources people give nu and pins them to
 // the immutable versions an Agent needs: a full Git commit or an OCI digest.
 //
 // A source is written as people copy it:

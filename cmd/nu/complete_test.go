@@ -65,7 +65,7 @@ func TestTabOffersFilesOnlyForPaths(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !strings.HasSuffix(out.String(), tt.want) {
-			t.Errorf("airo %v<TAB> = %q, want the directive %q", tt.args, out.String(), tt.want)
+			t.Errorf("nu %v<TAB> = %q, want the directive %q", tt.args, out.String(), tt.want)
 		}
 	}
 }

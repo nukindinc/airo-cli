@@ -8,11 +8,11 @@ import (
 
 // kindAnnotation holds, on a command of the root, the kind it is the
 // command of, as Kind.group.
-const kindAnnotation = "airo.dev/kind"
+const kindAnnotation = "nu.dev/kind"
 
 // Own marks cmd as the command of a kind, so that any word the cluster maps
 // to the kind, such as the short name its CRD gives, runs cmd. The CRD owns
-// short names; airo hard-codes only those of what is no kind, such as ctx.
+// short names; nu hard-codes only those of what is no kind, such as ctx.
 func Own(cmd *cobra.Command, kind schema.GroupKind) {
 	if cmd.Annotations == nil {
 		cmd.Annotations = map[string]string{}

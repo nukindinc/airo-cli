@@ -18,7 +18,7 @@ func newSessionStore() (sessionStore, error) {
 	if err != nil {
 		return sessionStore{}, err
 	}
-	return sessionStore{path: filepath.Join(dir, "airo", "sessions.json")}, nil
+	return sessionStore{path: filepath.Join(dir, "nu", "sessions.json")}, nil
 }
 
 // sessionKey names an agent across clusters: host is the API server's URL.

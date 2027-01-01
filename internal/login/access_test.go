@@ -198,8 +198,8 @@ func TestAccessTokenRefused(t *testing.T) {
 	i := newRotatingIssuer(t, "refresh-0")
 	o, path := signedIn(t, i, "refresh-0")
 	_, err := o.accessToken(t.Context(), "https://refused.example.com/", "mcp")
-	if err == nil || !strings.Contains(err.Error(), "`airo login`") || !strings.Contains(err.Error(), "access_denied") {
-		t.Fatalf("accessToken = %v, want a refusal that names airo login", err)
+	if err == nil || !strings.Contains(err.Error(), "`nu login`") || !strings.Contains(err.Error(), "access_denied") {
+		t.Fatalf("accessToken = %v, want a refusal that names nu login", err)
 	}
 	if strings.Contains(err.Error(), "refresh-0") {
 		t.Errorf("the error holds the refresh token: %v", err)

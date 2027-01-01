@@ -17,9 +17,9 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/picker"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/picker"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // previousArg is the argument that switches back, as in cd - and kubectx -.
@@ -33,7 +33,7 @@ func NewContextCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Aliases: []string{"contexts", "ctx"},
 		Short:   "Switch between your sign-ins",
 		Long: `Context makes another sign-in the current context of your kubeconfig, for
-every later command of airo and kubectl. A sign-in is a context that airo
+every later command of nu and kubectl. A sign-in is a context that nu
 login made: one person at one platform.
 
 Without a name it offers an inline choice. Use the arrow keys or type to
@@ -41,12 +41,12 @@ filter, then press Enter. Plain terminals show numbered choices. "-" switches ba
 
 Contexts that do not sign in through the platform, such as a local
 cluster's, are not listed and not switched to.`,
-		Example: `  airo context                # choose from a picker
-  airo context customer       # switch to the context customer
-  airo context -              # switch back to the previous one
-  airo context list
-  airo context set --server https://api.example.com
-  airo ctx -               # ctx is short for context`,
+		Example: `  nu context                # choose from a picker
+  nu context customer       # switch to the context customer
+  nu context -              # switch back to the previous one
+  nu context list
+  nu context set --server https://api.example.com
+  nu ctx -               # ctx is short for context`,
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeContexts(flags)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -78,8 +78,8 @@ cluster's, are not listed and not switched to.`,
 	cmd.AddCommand(&cobra.Command{
 		Use:     "delete NAME",
 		Short:   "Remove a sign-in context from your kubeconfig",
-		Long:    "Remove the named Airo context. If it is current, clear the selection. Its cluster and user entries stay in the kubeconfig.",
-		Example: "  airo context delete customer",
+		Long:    "Remove the named Nu context. If it is current, clear the selection. Its cluster and user entries stay in the kubeconfig.",
+		Example: "  nu context delete customer",
 		Args:    cobra.ExactArgs(1),
 
 		ValidArgsFunction: generic.FirstArg(completeContexts(flags)),
@@ -102,7 +102,7 @@ cluster's, are not listed and not switched to.`,
 				return err
 			}
 			if current {
-				ui.Next(cmd.ErrOrStderr(), "Removed the active context. Select another sign-in with:", "airo context NAME")
+				ui.Next(cmd.ErrOrStderr(), "Removed the active context. Select another sign-in with:", "nu context NAME")
 			}
 			_, err = fmt.Fprintf(cmd.OutOrStdout(), "Deleted context %s\n", name)
 			return err
@@ -112,7 +112,7 @@ cluster's, are not listed and not switched to.`,
 	return cmd
 }
 
-// newContextSetCommand returns airo context set.
+// newContextSetCommand returns nu context set.
 func newContextSetCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 	var (
 		p      platform
@@ -122,16 +122,16 @@ func newContextSetCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Use:   "set [NAME]",
 		Short: "Change what a sign-in holds, such as the platform's address",
 		Long: `Set changes values of a sign-in in your kubeconfig, for every later command
-of airo and kubectl, without signing in again. It is airo's form of kubectl
+of nu and kubectl, without signing in again. It is nu's form of kubectl
 config set-context and set-cluster.
 
 Without a name it changes the current context. Only the flags you pass are
 changed. Contexts that do not sign in through the platform are left alone,
-and a new sign-in is made with airo login.`,
-		Example: `  airo context set --server https://api.example.com
-  airo context set -n acme-web                # work in another project from now on
-  airo context set customer --certificate-authority ca.crt
-  airo context set --issuer https://login.example.com/ --client-id abc123`,
+and a new sign-in is made with nu login.`,
+		Example: `  nu context set --server https://api.example.com
+  nu context set -n acme-web                # work in another project from now on
+  nu context set customer --certificate-authority ca.crt
+  nu context set --issuer https://login.example.com/ --client-id abc123`,
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeContexts(flags)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -173,7 +173,7 @@ func setContext(out io.Writer, access clientcmd.ConfigAccess, name string, p pla
 	}
 	names := signIns(cfg)
 	if len(names) == 0 {
-		return errors.New("the kubeconfig has no sign-in: make one with `airo login`")
+		return errors.New("the kubeconfig has no sign-in: make one with `nu login`")
 	}
 	if name == "" {
 		name = cfg.CurrentContext
@@ -188,7 +188,7 @@ func setContext(out io.Writer, access clientcmd.ConfigAccess, name string, p pla
 	if p.server != "" || p.ca != nil {
 		cluster := cfg.Clusters[kctx.Cluster]
 		if cluster == nil {
-			return fmt.Errorf("context %q names the cluster %q, which the kubeconfig does not have: sign in again with `airo login --server`", name, kctx.Cluster)
+			return fmt.Errorf("context %q names the cluster %q, which the kubeconfig does not have: sign in again with `nu login --server`", name, kctx.Cluster)
 		}
 		if p.server != "" {
 			cluster.Server = p.server
@@ -210,7 +210,7 @@ func setContext(out io.Writer, access clientcmd.ConfigAccess, name string, p pla
 		if p.clientID != "" {
 			o.clientID = p.clientID
 		}
-		// As airo login does, this takes over an entry that ran kubelogin.
+		// As nu login does, this takes over an entry that ran kubelogin.
 		if o.session == "" {
 			o.session = kctx.AuthInfo
 		}
@@ -256,7 +256,7 @@ func switchContext(out io.Writer, access clientcmd.ConfigAccess, store previousS
 	}
 	names := signIns(cfg)
 	if len(names) == 0 {
-		return errors.New("the kubeconfig has no sign-in: make one with `airo login`")
+		return errors.New("the kubeconfig has no sign-in: make one with `nu login`")
 	}
 	switch target {
 	case "":
@@ -271,7 +271,7 @@ func switchContext(out io.Writer, access clientcmd.ConfigAccess, store previousS
 		}
 	case previousArg:
 		if target = store.get(); target == "" {
-			return errors.New("this machine remembers no previous context: name one, or choose with `airo context`")
+			return errors.New("this machine remembers no previous context: name one, or choose with `nu context`")
 		}
 	}
 	if _, err := oidcOf(cfg, target); err != nil {
@@ -291,7 +291,7 @@ func switchContext(out io.Writer, access clientcmd.ConfigAccess, store previousS
 	// Only a sign-in is remembered, because "-" switches to nothing else.
 	if _, err := oidcOf(cfg, previous); err == nil {
 		if err := store.put(previous); err != nil {
-			return fmt.Errorf("switched to context %s, but could not remember %s for `airo context -`: %w", target, previous, err)
+			return fmt.Errorf("switched to context %s, but could not remember %s for `nu context -`: %w", target, previous, err)
 		}
 	}
 	fmt.Fprintf(out, "Switched to context %s\n", target)
@@ -317,7 +317,7 @@ func listContexts(out io.Writer, access clientcmd.ConfigAccess) error {
 	}
 	names := signIns(cfg)
 	if len(names) == 0 {
-		return errors.New("the kubeconfig has no sign-in: make one with `airo login`")
+		return errors.New("the kubeconfig has no sign-in: make one with `nu login`")
 	}
 	w := printers.GetNewTabWriter(out)
 	fmt.Fprintln(w, "CURRENT\tNAME\tNAMESPACE")
@@ -345,7 +345,7 @@ func signIns(cfg *clientcmdapi.Config) []string {
 }
 
 // previousStore remembers the context the person switched away from, in the
-// user's cache directory, for airo context -.
+// user's cache directory, for nu context -.
 type previousStore struct {
 	path string
 }
@@ -355,7 +355,7 @@ func newPreviousStore() (previousStore, error) {
 	if err != nil {
 		return previousStore{}, err
 	}
-	return previousStore{path: filepath.Join(dir, "airo", "previous-context")}, nil
+	return previousStore{path: filepath.Join(dir, "nu", "previous-context")}, nil
 }
 
 // get returns the previous context, or empty.

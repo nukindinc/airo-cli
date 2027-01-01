@@ -12,12 +12,12 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/bearer"
-	"github.com/airohq/airo-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/bearer"
+	"github.com/nukindinc/nu-cli/internal/choice"
 )
 
 // API is the agents' API of one project, as the signed-in person. It is what
-// the other commands, such as airo session, get of this package: the
+// the other commands, such as nu session, get of this package: the
 // project's agents and the person's turns with them, without the wire.
 type API struct {
 	k8s client.Client

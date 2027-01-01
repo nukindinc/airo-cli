@@ -13,7 +13,7 @@ import (
 	"github.com/andydunstall/piko/client"
 	"k8s.io/client-go/rest"
 
-	"github.com/airohq/airo-cli/internal/bearer"
+	"github.com/nukindinc/nu-cli/internal/bearer"
 )
 
 // Tunnel client protocol v1: what the tunnel server and its clients agree on.

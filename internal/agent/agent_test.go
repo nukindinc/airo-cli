@@ -16,7 +16,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/await"
 )
 
 func resource(gvk schema.GroupVersionKind, name string, spec map[string]any) *unstructured.Unstructured {
@@ -262,7 +262,7 @@ func TestWaitReady(t *testing.T) {
 		"not ready":        {withConditions(condition("Accepted", "True", ""), condition("Ready", "False", "building the snapshot")), "is not ready after 10ms: building the snapshot"},
 		"stale refusal":    {withConditions(map[string]any{"type": "Compatible", "status": "False", "message": "old", "observedGeneration": int64(7)}, condition("Ready", "False", "blocked")), "is not ready after"},
 		"no status":        {resource(agentGVK, "my-agent", nil), "has no status"},
-		"no Ready, no gap": {withConditions(condition("Accepted", "True", "")), "the Agent has no Ready condition: this airo may be too old"},
+		"no Ready, no gap": {withConditions(condition("Accepted", "True", "")), "the Agent has no Ready condition: this nu may be too old"},
 	} {
 		c := fake.NewClientBuilder().WithObjects(tc.agent).Build()
 		err := await.For(10*time.Millisecond).Wait(context.Background(), io.Discard, c, nil, agentKind, resource(agentGVK, "my-agent", nil))

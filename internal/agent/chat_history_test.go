@@ -94,7 +94,7 @@ func TestResumeReadsEveryPageInConversationOrder(t *testing.T) {
 	if got := out.String(); got != "First answer\nNext answer\n" {
 		t.Errorf("answers = %q", got)
 	}
-	if got := notes.String(); !strings.Contains(got, "> First prompt\n> Next prompt\n") || !strings.Contains(got, "airo chat -a reviewer -r ctx-1") {
+	if got := notes.String(); !strings.Contains(got, "> First prompt\n> Next prompt\n") || !strings.Contains(got, "nu chat -a reviewer -r ctx-1") {
 		t.Errorf("prompts and resume hint = %q", got)
 	}
 }
@@ -106,7 +106,7 @@ func TestResumeStopsWhenHistoryCannotBeLoaded(t *testing.T) {
 			status int
 			want   string
 		}{
-			{"missing", http.StatusOK, "see yours with `airo session list`"},
+			{"missing", http.StatusOK, "see yours with `nu session list`"},
 			{"not yours", http.StatusForbidden, "no session ctx-1 of yours"},
 			{"unavailable", http.StatusServiceUnavailable, "load session ctx-1"},
 		} {
@@ -173,7 +173,7 @@ func TestTerminalResumeRendersSavedAnswers(t *testing.T) {
 			t.Errorf("saved answers contain raw Markdown or notes: %q", text)
 		}
 	}
-	for _, want := range []string{"› Earlier prompt", "State when loaded: working", "Resume this session with:\nairo chat -a reviewer -r ctx-1"} {
+	for _, want := range []string{"› Earlier prompt", "State when loaded: working", "Resume this session with:\nnu chat -a reviewer -r ctx-1"} {
 		if !strings.Contains(ansi.Strip(notes.String()), want) {
 			t.Errorf("notes lack %q: %q", want, notes.String())
 		}

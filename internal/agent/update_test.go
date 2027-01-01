@@ -10,7 +10,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // updatable is my-agent on harness main with model small and a skill, in a

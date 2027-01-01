@@ -12,8 +12,8 @@ import (
 	utilrand "k8s.io/apimachinery/pkg/util/rand"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/expiry"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/expiry"
 )
 
 var egressPolicyGVK = agentGVK.GroupVersion().WithKind("EgressPolicy")

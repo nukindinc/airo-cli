@@ -18,11 +18,11 @@ import (
 	"k8s.io/kubectl/pkg/cmd/util/editor"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // settings are the fields of an Agent that create sets and update changes.
@@ -68,11 +68,11 @@ your editor, KUBE_EDITOR or EDITOR. Without NAME it asks for the agent.
 only a harness that runs its own image (byo) can do without. A local
 agent's harness is its relay, which update does not change.
 
-Change skills with airo agent skill, and anything else with
-airo agent edit NAME.`,
-		Example: `  airo agent update reviewer                 # asks, with the current values
-  airo agent update reviewer --model sonnet-5.5
-  airo agent update reviewer --prompt-file prompt.md --description "Reviews pull requests"`,
+Change skills with nu agent skill, and anything else with
+nu agent edit NAME.`,
+		Example: `  nu agent update reviewer                 # asks, with the current values
+  nu agent update reviewer --model sonnet-5.5
+  nu agent update reviewer --prompt-file prompt.md --description "Reviews pull requests"`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
@@ -92,7 +92,7 @@ airo agent edit NAME.`,
 			}
 			if !ch.none() {
 				if name == "" {
-					return errors.New("name the agent to update: `airo agent update NAME`")
+					return errors.New("name the agent to update: `nu agent update NAME`")
 				}
 				return update(ctx, cmd.OutOrStdout(), c, ns, name, ch, nil, wait)
 			}
@@ -164,11 +164,11 @@ func flagChanges(cmd *cobra.Command, o options) (changes, error) {
 	return ch, nil
 }
 
-// editText opens text in the person's editor, as airo edit does, and
+// editText opens text in the person's editor, as nu edit does, and
 // returns what they saved. Tests replace it.
 var editText = func(text string) (string, error) {
 	e := editor.NewDefaultEditor([]string{"KUBE_EDITOR", "EDITOR"})
-	edited, file, err := e.LaunchTempFile("airo-instructions-", ".md", strings.NewReader(text))
+	edited, file, err := e.LaunchTempFile("nu-instructions-", ".md", strings.NewReader(text))
 	if file != "" {
 		_ = os.Remove(file)
 	}
@@ -343,7 +343,7 @@ func update(ctx context.Context, out io.Writer, c client.Client, ns, name string
 			return err
 		}
 		if _, found, _ := unstructured.NestedMap(a.Object, "spec", "template", "inline"); !found {
-			return fmt.Errorf("agent %s has no spec.template.inline: change it with `airo agent edit %s`", name, name)
+			return fmt.Errorf("agent %s has no spec.template.inline: change it with `nu agent edit %s`", name, name)
 		}
 		var local bool
 		before, local = settingsOf(a)

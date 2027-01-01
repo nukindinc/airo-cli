@@ -12,13 +12,13 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
-// The kind of the integrations the platform offers, such as Airo's Slack
+// The kind of the integrations the platform offers, such as Nu's Slack
 // app, named only here (connection-operator API v1alpha1). It is
 // cluster-scoped: whoever runs the platform creates Connectors, and every
 // tenant may use them.
@@ -93,7 +93,7 @@ func connectorOf(u *unstructured.Unstructured) Connector {
 }
 
 // errNoConnectors is the error of a cluster that serves no Connector kind.
-var errNoConnectors = fmt.Errorf("the cluster does not serve %s: its connection-operator is older than this airo", connectorResource)
+var errNoConnectors = fmt.Errorf("the cluster does not serve %s: its connection-operator is older than this nu", connectorResource)
 
 func listConnectors(ctx context.Context, c client.Client, tenant string) ([]unstructured.Unstructured, error) {
 	list := &unstructured.UnstructuredList{}

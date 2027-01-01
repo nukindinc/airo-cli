@@ -1,15 +1,15 @@
-# Releases airo on a version tag (README.md#release).
+# Releases nu on a version tag (README.md#release).
 version: 2
 
-project_name: airo
+project_name: nu
 
 before:
   hooks:
     - go mod tidy -diff
 
 builds:
-  - main: ./cmd/airo
-    binary: airo
+  - main: ./cmd/nu
+    binary: nu
     env: [CGO_ENABLED=0]
     flags: [-trimpath]
     ldflags: ["-s -w -X main.version={{ .Version }}"]
@@ -18,7 +18,7 @@ builds:
 
 archives:
   - formats: [tar.gz]
-    name_template: "airo_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    name_template: "nu_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
 checksum:
   name_template: checksums.txt
@@ -31,23 +31,23 @@ release:
   prerelease: auto
 
 homebrew_casks:
-  - name: airo
-    homepage: https://github.com/airohq/airo-cli
-    description: Work with the Airo platform from your machine
+  - name: nu
+    homepage: https://github.com/nukindinc/nu-cli
+    description: Work with the Nu platform from your machine
     generate_completions_from_executable:
-      executable: airo
+      executable: nu
       shell_parameter_format: cobra
     # Homebrew follows stable releases only.
     skip_upload: auto
     repository:
-      owner: airohq
+      owner: nukindinc
       name: homebrew-tap
       branch: main
       # The workflow's own token reaches only this repository, so the cask
       # is pushed over SSH with a deploy key of the tap. The key belongs to
       # that repository and to no person.
       git:
-        url: "git@github.com:airohq/homebrew-tap.git"
+        url: "git@github.com:nukindinc/homebrew-tap.git"
         private_key: "{{ .Env.HOMEBREW_TAP_DEPLOY_KEY }}"
     # Homebrew runs the binary during install to generate completions.
     # Clear quarantine first, until the macOS binaries are signed and notarized:
@@ -56,5 +56,5 @@ homebrew_casks:
       pre:
         install_steps: |
           on_macos do
-            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/airo"]
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/nu"]
           end

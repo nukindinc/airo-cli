@@ -11,7 +11,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/await"
 )
 
 func TestSetupInstructions(t *testing.T) {
@@ -40,7 +40,7 @@ func TestSetupInstructions(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := out.String()
-	if strings.Contains(s, "internal-id") || strings.Contains(s, "nonce") || !strings.Contains(s, "OpenAI endpoint: https://api.openai.com/v1") || !strings.Contains(s, "https://example.com/setup/acme-ai") || !strings.HasSuffix(s, "\nairo provider setup acme-ai\n") {
+	if strings.Contains(s, "internal-id") || strings.Contains(s, "nonce") || !strings.Contains(s, "OpenAI endpoint: https://api.openai.com/v1") || !strings.Contains(s, "https://example.com/setup/acme-ai") || !strings.HasSuffix(s, "\nnu provider setup acme-ai\n") {
 		t.Fatal(s)
 	}
 	if err := Setup(cmd, d, p, "other", true, false, nil); err == nil {
@@ -53,7 +53,7 @@ func TestSetupInstructions(t *testing.T) {
 	d = fake.NewClientBuilder().WithObjects(p).Build()
 	old := p.DeepCopy()
 	_ = unstructured.SetNestedField(old.Object, "1", "status", "secretVersion")
-	if err := waitForModels(t.Context(), &out, d, old, nil, await.For(time.Second)); err != nil || !strings.HasSuffix(out.String(), "airo modelconfig list\n") {
+	if err := waitForModels(t.Context(), &out, d, old, nil, await.For(time.Second)); err != nil || !strings.HasSuffix(out.String(), "nu modelconfig list\n") {
 		t.Fatal(out.String(), err)
 	}
 }

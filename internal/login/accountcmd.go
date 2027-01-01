@@ -12,7 +12,7 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/airohq/airo-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/generic"
 )
 
 // NewAccountCommand returns the account command.
@@ -21,18 +21,18 @@ func NewAccountCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Use:     "account [NAME|-]",
 		Aliases: []string{"accounts"},
 		Short:   "Switch between the accounts you signed in as",
-		Long: `Account switches who your commands run as, for every later command of airo
-and kubectl. An account is one person you signed in as with airo login, such
+		Long: `Account switches who your commands run as, for every later command of nu
+and kubectl. An account is one person you signed in as with nu login, such
 as your company and your personal email. Switching returns to the tenant and
 project you last used as that account.
 
 Without a name, choose an account from a list. "-" switches back to the
 previous account. --account runs one command as another account instead.`,
-		Example: `  airo account                       # choose from a picker
-  airo account anna@example.com      # switch to this account
-  airo account -                     # switch back to the previous one
-  airo account list
-  airo agent list --account anna@example.com   # one command as another account`,
+		Example: `  nu account                       # choose from a picker
+  nu account anna@example.com      # switch to this account
+  nu account -                     # switch back to the previous one
+  nu account list
+  nu agent list --account anna@example.com   # one command as another account`,
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeAccounts(flags)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -66,8 +66,8 @@ func NewLogoutCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Long: `Logout removes an account from this machine: its tokens and its tenants.
 Without a name it removes the current account. Your other accounts stay, and
 if the current one was removed, another one becomes current.`,
-		Example: `  airo logout
-  airo logout anna@example.com`,
+		Example: `  nu logout
+  nu logout anna@example.com`,
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeAccounts(flags)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -90,7 +90,7 @@ func switchAccount(out io.Writer, access clientcmd.ConfigAccess, store previousS
 	}
 	names := accounts(cfg)
 	if len(names) == 0 {
-		return errors.New("no account: sign in with `airo login`")
+		return errors.New("no account: sign in with `nu login`")
 	}
 	current := currentAccount(cfg)
 	if target, err = previousOf("account", target, store); err != nil {
@@ -136,7 +136,7 @@ func listAccounts(out io.Writer, access clientcmd.ConfigAccess) error {
 	}
 	names := accounts(cfg)
 	if len(names) == 0 {
-		return errors.New("no account: sign in with `airo login`")
+		return errors.New("no account: sign in with `nu login`")
 	}
 	rows := make([]choiceRow, len(names))
 	for i, name := range names {

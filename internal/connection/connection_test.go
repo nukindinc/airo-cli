@@ -13,9 +13,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 func init() {
@@ -36,7 +36,7 @@ func connector(name, typ, description string) *unstructured.Unstructured {
 // clusterConnectors are the cluster's Connectors in most tests.
 func clusterConnectors() []client.Object {
 	return []client.Object{
-		connector("slack", "slack", "Airo's Slack app"),
+		connector("slack", "slack", "Nu's Slack app"),
 		connector("cloudevents", "cloudevents", "Events from your own systems"),
 	}
 }
@@ -132,7 +132,7 @@ func TestCreateWizard(t *testing.T) {
 	if opened != "https://connect.example/connections/acme-slack/install" {
 		t.Errorf("opened %q", opened)
 	}
-	for _, want := range []string{"Choose a connector", "cloudevents (Events from your own systems)", "slack (Airo's Slack app)", "? Name [acme-slack]", "Open the install link"} {
+	for _, want := range []string{"Choose a connector", "cloudevents (Events from your own systems)", "slack (Nu's Slack app)", "? Name [acme-slack]", "Open the install link"} {
 		if !strings.Contains(prompts.String(), want) {
 			t.Errorf("prompts %q do not ask %q", &prompts, want)
 		}
@@ -171,7 +171,7 @@ func TestCreateWizardWebhookAndName(t *testing.T) {
 // A script takes the cluster's only connector, and with several needs
 // --connector.
 func TestCreateInScriptChoosesConnector(t *testing.T) {
-	c := operatorWith([]client.Object{connector("slack", "slack", "Airo's Slack app")}, installRequired)
+	c := operatorWith([]client.Object{connector("slack", "slack", "Nu's Slack app")}, installRequired)
 	if err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "", options{}); err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +224,7 @@ func TestCreateExisting(t *testing.T) {
 	existing := build("acme", "acme-slack", options{connector: "slack"})
 	c := fake.NewClientBuilder().WithObjects(append(clusterConnectors(), existing)...).Build()
 	err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "acme-slack", options{connector: "slack"})
-	if err == nil || !strings.Contains(err.Error(), "airo connection delete acme-slack") {
+	if err == nil || !strings.Contains(err.Error(), "nu connection delete acme-slack") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -240,7 +240,7 @@ func TestCreateInScriptWaitsForInstall(t *testing.T) {
 		return ready("False", reasonTeamMismatch, "the app was installed in the workspace Beta")
 	})
 	err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "", options{connector: "slack", wait: await.For(time.Second)})
-	want := "connection acme-slack cannot become ready: the app was installed in the workspace Beta. It stays: see why with `airo connection describe acme-slack`"
+	want := "connection acme-slack cannot become ready: the app was installed in the workspace Beta. It stays: see why with `nu connection describe acme-slack`"
 	if err == nil || err.Error() != want {
 		t.Fatalf("err = %v, want %q", err, want)
 	}
@@ -256,7 +256,7 @@ func TestCreateWizardDeclinedInstall(t *testing.T) {
 	if err := create(t.Context(), &out, c, w, "acme", "acme-slack", options{connector: "slack", wait: await.Unset(time.Second)}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasSuffix(out.String(), "  ! not ready: open the install link\n") || !strings.HasSuffix(prompts.String(), "See why with:\nairo connection describe acme-slack\n") {
+	if !strings.HasSuffix(out.String(), "  ! not ready: open the install link\n") || !strings.HasSuffix(prompts.String(), "See why with:\nnu connection describe acme-slack\n") {
 		t.Errorf("output %q, prompts %q", &out, &prompts)
 	}
 }
@@ -362,7 +362,7 @@ func TestInstallAfterRefusal(t *testing.T) {
 		return mismatch("the app was installed in the workspace Gamma", conn)
 	})
 	err := install(t.Context(), &bytes.Buffer{}, c, nil, "acme-slack", await.For(time.Second))
-	want := "connection acme-slack cannot become ready: the app was installed in the workspace Gamma. It stays: see why with `airo connection describe acme-slack`"
+	want := "connection acme-slack cannot become ready: the app was installed in the workspace Gamma. It stays: see why with `nu connection describe acme-slack`"
 	if err == nil || err.Error() != want {
 		t.Fatalf("err = %v, want %q", err, want)
 	}

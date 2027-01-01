@@ -23,10 +23,10 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/tunnel"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/tunnel"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 func newServeCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
@@ -35,7 +35,7 @@ func newServeCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Use:     "serve [--name NAME] [flags] [-- HARNESS_ARGS...]",
 		Short:   "Run a temporary local Agent and delete it on exit",
 		Long:    "Run a temporary Agent with a fresh workspace or share a host directory with --workspace. Ctrl-C deletes the Agent and its temporary volume. Files in a shared directory stay on the host. The container sandbox prompts for subscription sign-in on the first run.",
-		Example: "  airo agent serve\n  airo agent serve --name demo\n  airo agent serve --workspace .",
+		Example: "  nu agent serve\n  nu agent serve --name demo\n  nu agent serve --workspace .",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if cmd.Flags().Changed("name") {
 				if name == "" {
@@ -59,8 +59,8 @@ func newConnectCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "connect NAME [flags] [-- HARNESS_ARGS...]",
 		Short:   "Connect this machine to an existing Agent to run its turns",
-		Long:    "Connect this machine to an Agent with a private relay, such as one created with airo agent create --local. Ctrl-C disconnects this machine. Run the command again to reconnect with the same state on this engine. To share a host directory, pass --workspace on each connection. The container sandbox prompts for subscription sign-in when needed.",
-		Example: "  airo agent connect reviewer",
+		Long:    "Connect this machine to an Agent with a private relay, such as one created with nu agent create --local. Ctrl-C disconnects this machine. Run the command again to reconnect with the same state on this engine. To share a host directory, pass --workspace on each connection. The container sandbox prompts for subscription sign-in when needed.",
+		Example: "  nu agent connect reviewer",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) != 1 || args[0] == "" {
 				return errors.New("connect requires one existing Agent name")
@@ -124,7 +124,7 @@ func localRunnerCommand(cmd *cobra.Command, flags *genericclioptions.ConfigFlags
 		}
 		// A dry run serves nothing, so it needs no credentials.
 		if !dryrun.Requested(cmd) {
-			if err := defaults.PrepareCredentials(ctx, "airo", terminal, out); err != nil {
+			if err := defaults.PrepareCredentials(ctx, "nu", terminal, out); err != nil {
 				return fmt.Errorf("prepare %s credentials: %w", defaults.Harness, err)
 			}
 		}
@@ -235,7 +235,7 @@ func serveRunner(ctx context.Context, ns, tunnelUID string, workspace *temporary
 	rand.Read(secret[:])
 	token := hex.EncodeToString(secret[:])
 	identity := sha256.Sum256([]byte(tunnelUID))
-	name := fmt.Sprintf("airo-runner-%x", identity[:12])
+	name := fmt.Sprintf("nu-runner-%x", identity[:12])
 	if workspace != nil {
 		name = workspace.name
 		defer func() { err = errors.Join(err, workspace.close()) }()

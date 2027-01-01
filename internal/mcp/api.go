@@ -13,11 +13,11 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/generic"
 )
 
 // Ref is what another command reads of an MCP it refers to, such as the
-// MCPs of airo agent create --mcp.
+// MCPs of nu agent create --mcp.
 type Ref struct {
 	Name, Connection string
 	// Tools are the tools the MCP allows. None means every tool.
@@ -118,7 +118,7 @@ func get(ctx context.Context, c client.Client, ns, name string) (info, error) {
 	err := c.Get(ctx, client.ObjectKey{Namespace: ns, Name: name}, obj)
 	switch {
 	case apierrors.IsNotFound(err):
-		return info{}, fmt.Errorf("project %s has no mcp %s: list them with `airo mcp list`", ns, name)
+		return info{}, fmt.Errorf("project %s has no mcp %s: list them with `nu mcp list`", ns, name)
 	case meta.IsNoMatchError(err):
 		return info{}, notServed()
 	case err != nil:
@@ -140,6 +140,6 @@ func list(ctx context.Context, c client.Client, ns string) ([]unstructured.Unstr
 	return items.Items, nil
 }
 
-var errNotServed = fmt.Errorf("the cluster does not serve %s: MCPs may be turned off, or this airo does not match the cluster, update it", resource)
+var errNotServed = fmt.Errorf("the cluster does not serve %s: MCPs may be turned off, or this nu does not match the cluster, update it", resource)
 
 func notServed() error { return errNotServed }

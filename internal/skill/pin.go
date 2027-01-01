@@ -39,7 +39,7 @@ func (r Resolver) Pin(ctx context.Context, s Skill) (Pinned, error) {
 	var p Pinned
 	var err error
 	if _, _, github := githubRepo(s.Git); s.Find != "" && !github {
-		return p, fmt.Errorf("airo finds a skill by name only in a GitHub repository: give the directory of %s, as `%s//PATH`", s.Find, cmp.Or(s.Git, "oci://"+s.OCI))
+		return p, fmt.Errorf("nu finds a skill by name only in a GitHub repository: give the directory of %s, as `%s//PATH`", s.Find, cmp.Or(s.Git, "oci://"+s.OCI))
 	}
 	if s.Git != "" {
 		if p, err = r.pinGit(ctx, s); err == nil {
@@ -131,7 +131,7 @@ func (r Resolver) refs(ctx context.Context, repo string) (gitRefs, error) {
 		return gitRefs{}, err
 	}
 	// Some hosts answer a client that is not Git with a web page.
-	req.Header.Set("User-Agent", "git/2 (airo)")
+	req.Header.Set("User-Agent", "git/2 (nu)")
 	resp, err := r.client().Do(req)
 	if err != nil {
 		return gitRefs{}, fmt.Errorf("read the branches and tags of %s: %w", repo, err)

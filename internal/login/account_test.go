@@ -55,7 +55,7 @@ func TestPlatformOf(t *testing.T) {
 		}
 	})
 
-	t.Run("the first sign-in makes the cluster airo and leaves a local cluster alone", func(t *testing.T) {
+	t.Run("the first sign-in makes the cluster nu and leaves a local cluster alone", func(t *testing.T) {
 		cfg := clientcmdapi.NewConfig()
 		cfg.Clusters["local"] = &clientcmdapi.Cluster{Server: "https://127.0.0.1:6443"}
 		cfg.AuthInfos["local"] = &clientcmdapi.AuthInfo{Token: "x"}
@@ -66,10 +66,10 @@ func TestPlatformOf(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if want := (oidc{issuer: "https://issuer.example/", clientID: "abc"}); cluster != "airo" || o != want {
+		if want := (oidc{issuer: "https://issuer.example/", clientID: "abc"}); cluster != "nu" || o != want {
 			t.Errorf("platformOf = %q, %+v", cluster, o)
 		}
-		if got := cfg.Clusters["airo"]; got.Server != all.server || string(got.CertificateAuthorityData) != "ca" {
+		if got := cfg.Clusters["nu"]; got.Server != all.server || string(got.CertificateAuthorityData) != "ca" {
 			t.Errorf("cluster = %+v", got)
 		}
 		if cfg.Clusters["local"].Server != "https://127.0.0.1:6443" {
@@ -79,9 +79,9 @@ func TestPlatformOf(t *testing.T) {
 
 	t.Run("a later sign-in reuses an account's platform, also from a local cluster", func(t *testing.T) {
 		cfg := clientcmdapi.NewConfig()
-		cfg.Clusters["airo"] = &clientcmdapi.Cluster{Server: "https://api.example:6443"}
+		cfg.Clusters["nu"] = &clientcmdapi.Cluster{Server: "https://api.example:6443"}
 		cfg.AuthInfos["anna@example.com"] = execUser(oidc{issuer: "https://issuer.example/", clientID: "abc", session: "anna@example.com"}, "")
-		cfg.Contexts["acme"] = &clientcmdapi.Context{Cluster: "airo", AuthInfo: "anna@example.com"}
+		cfg.Contexts["acme"] = &clientcmdapi.Context{Cluster: "nu", AuthInfo: "anna@example.com"}
 		cfg.Clusters["local"] = &clientcmdapi.Cluster{Server: "https://127.0.0.1:6443"}
 		cfg.Contexts["local"] = &clientcmdapi.Context{Cluster: "local"}
 		cfg.CurrentContext = "local"
@@ -90,7 +90,7 @@ func TestPlatformOf(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if want := (oidc{issuer: "https://issuer.example/", clientID: "abc"}); cluster != "airo" || o != want {
+		if want := (oidc{issuer: "https://issuer.example/", clientID: "abc"}); cluster != "nu" || o != want {
 			t.Errorf("platformOf = %q, %+v; want the account's platform without its session", cluster, o)
 		}
 
@@ -98,7 +98,7 @@ func TestPlatformOf(t *testing.T) {
 		if cluster, _, err = platformOf(cfg, platform{server: "https://staging.example:6443"}); err != nil || cluster != "staging.example:6443" {
 			t.Errorf("platformOf with another server = %q, %v", cluster, err)
 		}
-		if got := cfg.Clusters["airo"].Server; got != "https://api.example:6443" {
+		if got := cfg.Clusters["nu"].Server; got != "https://api.example:6443" {
 			t.Errorf("the first cluster's server = %q", got)
 		}
 	})
@@ -339,15 +339,15 @@ func TestRunAccounts(t *testing.T) {
 
 	// An entry without a session, as make login wrote before accounts, is
 	// taken over, and the admin's contexts follow the new name.
-	cfg.AuthInfos["airo"] = execUser(oidc{issuer: idp.URL, clientID: "abc"}, "")
+	cfg.AuthInfos["nu"] = execUser(oidc{issuer: idp.URL, clientID: "abc"}, "")
 	if err := clientcmd.WriteToFile(*cfg, kubeconfig); err != nil {
 		t.Fatal(err)
 	}
-	name = "airo"
-	if _, cfg, err = login(admin, "", "", platform{}); err != nil || where(cfg) != "acme@airo airo/acme/acme-default" || cfg.Contexts["airo"] == nil || cfg.AuthInfos["github|1"] != nil {
-		t.Errorf("admin --name airo: %s, %v", where(cfg), err)
+	name = "nu"
+	if _, cfg, err = login(admin, "", "", platform{}); err != nil || where(cfg) != "acme@nu nu/acme/acme-default" || cfg.Contexts["nu"] == nil || cfg.AuthInfos["github|1"] != nil {
+		t.Errorf("admin --name nu: %s, %v", where(cfg), err)
 	}
-	if got := accounts(cfg); !slices.Equal(got, []string{"airo", "work"}) {
+	if got := accounts(cfg); !slices.Equal(got, []string{"nu", "work"}) {
 		t.Errorf("accounts after renames = %v", got)
 	}
 }

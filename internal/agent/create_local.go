@@ -12,9 +12,9 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/tunnel"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/tunnel"
 )
 
 // This in-cluster image forwards remote harness protocol v1. The sandbox
@@ -70,7 +70,7 @@ func provisionLocalRelay(ctx context.Context, c client.Client, a *unstructured.U
 	owner.BlockOwnerDeletion = nil
 	// The project admission policy reserves this role name for a single
 	// Tunnel call grant. It cannot resolve to an unrelated existing Role.
-	roleName := "airo-local-call-" + string(a.GetUID())
+	roleName := "nucli-local-call-" + string(a.GetUID())
 	if a.GetUID() == "" {
 		dryrun.Note(c, "the API server gives the Agent its UID, which ends the Role's name: `--dry-run=server` shows it")
 	}

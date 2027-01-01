@@ -11,9 +11,9 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/mcp"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/mcp"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // mcpServerKind is the kind an Agent names to use an MCP (kagent Agent
@@ -31,7 +31,7 @@ func mcpNames(args []string) ([]string, error) {
 	for _, arg := range args {
 		name := strings.TrimSpace(arg)
 		if name == "" {
-			return nil, errors.New("`--mcp` is empty: name an MCP of the project, which `airo mcp list` shows")
+			return nil, errors.New("`--mcp` is empty: name an MCP of the project, which `nu mcp list` shows")
 		}
 		if !slices.Contains(names, name) {
 			names = append(names, name)
@@ -150,7 +150,7 @@ func printMCPs(out io.Writer, refs []mcp.Ref) {
 		fmt.Fprintf(out, "  mcp:      %s  %s\n", r.Name, ui.Text(r.Note()))
 		if !r.Ready {
 			text := fmt.Sprintf("mcp %s is not ready: %s. The agent can use it once it is: see why with %s",
-				r.Name, ui.Text(r.Why), ui.Code("airo mcp describe "+r.Name))
+				r.Name, ui.Text(r.Why), ui.Code("nu mcp describe "+r.Name))
 			fmt.Fprintln(out, "  "+styles.NeedsAttention(styles.Message(text)))
 		}
 	}

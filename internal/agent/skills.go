@@ -25,14 +25,14 @@ import (
 	"k8s.io/client-go/util/retry"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/picker"
-	"github.com/airohq/airo-cli/internal/registry"
-	"github.com/airohq/airo-cli/internal/skill"
-	"github.com/airohq/airo-cli/internal/ui"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/picker"
+	"github.com/nukindinc/nu-cli/internal/registry"
+	"github.com/nukindinc/nu-cli/internal/skill"
+	"github.com/nukindinc/nu-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // skillVersionsAnnotation holds, as a JSON object, the version each skill
@@ -146,7 +146,7 @@ func pinForAdd(ctx context.Context, s skill.Skill, o addOptions, ask func([]stri
 	case s.Name != "":
 		return nil, errors.New("a name given with `NAME=SOURCE` or `--rename` names one skill: add the others one by one")
 	default:
-		// One listing finds them all, since GitHub limits how often airo
+		// One listing finds them all, since GitHub limits how often nu
 		// may list a repository.
 		s.Find = ""
 		at, found, err := skillsIn(ctx, s)
@@ -233,7 +233,7 @@ func skillEntry(p skill.Pinned) map[string]any {
 }
 
 // pinnedOf reads an entry of spec.template.inline.skills. ok is false for a
-// source airo does not read, such as a bucket.
+// source nu does not read, such as a bucket.
 func pinnedOf(entry map[string]any) (p skill.Pinned, ok bool) {
 	p.Name, _, _ = unstructured.NestedString(entry, "name")
 	p.Path, _, _ = unstructured.NestedString(entry, "source", "path")
@@ -298,10 +298,10 @@ func inlineSkills(a *unstructured.Unstructured) ([]any, error) {
 // or its tools, or an error for an Agent that takes them from a template.
 func inlineList(a *unstructured.Unstructured, field string) ([]any, error) {
 	if ref, _, _ := unstructured.NestedString(a.Object, "spec", "template", "ref", "name"); ref != "" {
-		return nil, fmt.Errorf("agent %s takes its %s from the AgentTemplate %s: change the template with `airo apply -f`", a.GetName(), field, ref)
+		return nil, fmt.Errorf("agent %s takes its %s from the AgentTemplate %s: change the template with `nu apply -f`", a.GetName(), field, ref)
 	}
 	if _, found, _ := unstructured.NestedMap(a.Object, "spec", "template", "inline"); !found {
-		return nil, fmt.Errorf("agent %s has no spec.template.inline: this airo may not match the cluster, update it", a.GetName())
+		return nil, fmt.Errorf("agent %s has no spec.template.inline: this nu may not match the cluster, update it", a.GetName())
 	}
 	entries, _, err := unstructured.NestedSlice(a.Object, "spec", "template", "inline", field)
 	if err != nil {
@@ -388,7 +388,7 @@ func listSkills(ctx context.Context, out, errOut io.Writer, c client.Client, ns,
 		return err
 	}
 	if len(entries) == 0 {
-		ui.Next(errOut, fmt.Sprintf("Agent %s has no skills. Add one with:", agent), "airo agent skill add SOURCE --agent "+agent)
+		ui.Next(errOut, fmt.Sprintf("Agent %s has no skills. Add one with:", agent), "nu agent skill add SOURCE --agent "+agent)
 		return nil
 	}
 	v := versions(a)
@@ -403,7 +403,7 @@ func listSkills(ctx context.Context, out, errOut io.Writer, c client.Client, ns,
 		}
 		source := p.String()
 		if !ok {
-			version, source = "-", "a source airo does not read"
+			version, source = "-", "a source nu does not read"
 		}
 		fmt.Fprintf(tw, "%s\t%s\t%s\n", p.Name, version, source)
 	}
@@ -478,7 +478,7 @@ func addPinned(ctx context.Context, out io.Writer, c client.Client, ns, agent st
 		for _, p := range pinned {
 			for _, entry := range entries {
 				if entryName(entry) == p.Name {
-					return nil, fmt.Errorf("agent %s has a skill named %s: upgrade it with `airo agent skill upgrade %s --agent %s`, or name the new one with `NAME=SOURCE`", agent, p.Name, p.Name, agent)
+					return nil, fmt.Errorf("agent %s has a skill named %s: upgrade it with `nu agent skill upgrade %s --agent %s`, or name the new one with `NAME=SOURCE`", agent, p.Name, p.Name, agent)
 				}
 			}
 			v[p.Name] = p.Version
@@ -532,7 +532,7 @@ var searchIn registry.Registry = registry.SkillsSH{Client: &http.Client{Timeout:
 // searchLimit is how many skills search shows by default.
 const searchLimit = 25
 
-// searchGitHub searches the registry for skills airo can add, and counts
+// searchGitHub searches the registry for skills nu can add, and counts
 // the others, which live on websites.
 func searchGitHub(ctx context.Context, query string, o registry.Options) (results []registry.Result, others int, err error) {
 	all, err := searchIn.Search(ctx, query, o)
@@ -566,9 +566,9 @@ func searchRegistry(ctx context.Context, out, errOut io.Writer, query string, o 
 		return err
 	}
 	if others > 0 {
-		fmt.Fprintf(errOut, "Left out %d skills that %s found on websites, which airo cannot add yet.\n", others, searchIn.Name())
+		fmt.Fprintf(errOut, "Left out %d skills that %s found on websites, which nu cannot add yet.\n", others, searchIn.Name())
 	}
-	ui.Next(errOut, "Add one with:", "airo agent skill add SOURCE --agent NAME")
+	ui.Next(errOut, "Add one with:", "nu agent skill add SOURCE --agent NAME")
 	return nil
 }
 
@@ -645,7 +645,7 @@ func upgradeSkill(ctx context.Context, out io.Writer, c client.Client, ns, agent
 	entry, _ := entries[i].(map[string]any)
 	old, ok := pinnedOf(entry)
 	if !ok {
-		return fmt.Errorf("skill %s comes from a source airo does not read: change it with `airo apply -f`", name)
+		return fmt.Errorf("skill %s comes from a source nu does not read: change it with `nu apply -f`", name)
 	}
 	s := old.Skill
 	s.Version = versions(a)[name]
@@ -677,7 +677,7 @@ func upgradeSkill(ctx context.Context, out io.Writer, c client.Client, ns, agent
 		if current, _ := pinnedOf(entry); current.Location() != old.Location() {
 			return nil, fmt.Errorf("skill %s on agent %s changed meanwhile: run the upgrade again", name, agent)
 		}
-		// Only the version changes, so fields this airo does not know stay.
+		// Only the version changes, so fields this nu does not know stay.
 		if next.Git != "" {
 			if err := unstructured.SetNestedField(entry, next.Commit, "source", "git", "commit"); err != nil {
 				return nil, err
@@ -736,7 +736,7 @@ type skillTarget struct {
 }
 
 // pickToChange returns the Agent a skill command changes: the one named, or
-// else the one ask returns. Unlike airo chat, it takes no default, not even
+// else the one ask returns. Unlike nu chat, it takes no default, not even
 // the project's only agent, because the command changes the Agent. ask is
 // nil when there is nobody to ask.
 func pickToChange(ctx context.Context, c client.Client, ns, name string, ask func([]string) (string, error)) (string, error) {
@@ -765,7 +765,7 @@ func agentNames(ctx context.Context, c client.Client, ns string) ([]string, erro
 		names = append(names, items[i].GetName())
 	}
 	if len(names) == 0 {
-		return nil, fmt.Errorf("project %s has no agent: make one with `airo agent create`", ns)
+		return nil, fmt.Errorf("project %s has no agent: make one with `nu agent create`", ns)
 	}
 	sort.Strings(names)
 	return names, nil
@@ -860,37 +860,37 @@ A skill's source is a Git repository or an OCI image:
   oci://IMAGE[:TAG|@sha256:DIGEST][//PATH]      an image
 
 Add takes the sources and flags of npx skills add, so a command from a
-skill's page works with npx replaced by airo agent:
+skill's page works with npx replaced by nu agent:
 
   npx skills add anthropics/skills@frontend-design
-  airo agent skills add anthropics/skills@frontend-design
+  nu agent skills add anthropics/skills@frontend-design
 
-In a GitHub repository, airo finds a skill by the name in its SKILL.md, and
+In a GitHub repository, nu finds a skill by the name in its SKILL.md, and
 asks which one to add when the source holds several. NAME=SOURCE or
 --rename names the skill in the Agent. The name is otherwise the one in its
 SKILL.md, or its directory's. The cluster fetches skills without
 credentials, so a repository must be public.
 
-The Agent holds only immutable versions: airo pins a branch or a tag to its
+The Agent holds only immutable versions: nu pins a branch or a tag to its
 commit, and an image tag to its digest. Upgrade pins the skill again, at the
 version it was added with, or at --version.
 
 Every verb but search acts on the Agent named with --agent (-a). Unlike
-airo chat, it has no default agent, because the verbs change the Agent:
-without --agent, airo asks on a terminal and fails elsewhere.`,
-		Example: `  airo agent skill add anthropics/skills@frontend-design --agent designer
-  airo agent skill add https://github.com/anthropics/skills --skill pdf --skill docx -a writer
-  airo agent skill add https://github.com/anthropics/skills/tree/main/skills/pdf -a writer
-  airo agent skill add docs=https://git.example.com/team/skills//docs@v1.2 -a writer
-  airo agent skill list -a writer
-  airo agent skill upgrade pdf -a writer
-  airo agent skill upgrade docs --version v1.3 -a writer
-  airo agent skill remove pdf -a writer`,
+nu chat, it has no default agent, because the verbs change the Agent:
+without --agent, nu asks on a terminal and fails elsewhere.`,
+		Example: `  nu agent skill add anthropics/skills@frontend-design --agent designer
+  nu agent skill add https://github.com/anthropics/skills --skill pdf --skill docx -a writer
+  nu agent skill add https://github.com/anthropics/skills/tree/main/skills/pdf -a writer
+  nu agent skill add docs=https://git.example.com/team/skills//docs@v1.2 -a writer
+  nu agent skill list -a writer
+  nu agent skill upgrade pdf -a writer
+  nu agent skill upgrade docs --version v1.3 -a writer
+  nu agent skill remove pdf -a writer`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()
 			}
-			return fmt.Errorf("unknown skill verb %q: see `airo agent skill --help` for verbs", args[0])
+			return fmt.Errorf("unknown skill verb %q: see `nu agent skill --help` for verbs", args[0])
 		},
 	}
 
@@ -927,22 +927,22 @@ without --agent, airo asks on a terminal and fails elsewhere.`,
 		Long: `Add pins a skill's source to an immutable version and adds it to the
 Agent. It takes the sources and flags of npx skills add:
 
-  OWNER/REPO                 a GitHub repository: airo asks which skill
+  OWNER/REPO                 a GitHub repository: nu asks which skill
   OWNER/REPO@SKILL           the skill named SKILL in its SKILL.md
   OWNER/REPO@v1.2.3          a repository at a version, or a full commit
   OWNER/REPO/PATH            the skill, or skills, under PATH
   OWNER/REPO#REF[@SKILL]     at a branch, a tag or a commit
   github:OWNER/REPO, gitlab:OWNER/REPO, git@HOST:OWNER/REPO
 
-A URL takes #REF[@SKILL] too. airo finds a skill by name only in a GitHub
+A URL takes #REF[@SKILL] too. nu finds a skill by name only in a GitHub
 repository. On another host, give the skill's directory. A local directory
 does not work, because the cluster fetches the skill.
 
-Without SOURCE, airo asks for the source on a terminal, and then for the
+Without SOURCE, nu asks for the source on a terminal, and then for the
 agent unless --agent names it.`,
-		Example: `  airo agent skills add anthropics/skills@frontend-design -a designer
-  airo agent skills add https://github.com/openai/skills --skill security-best-practices -a reviewer
-  airo agent skills add anthropics/skills --skill pdf --skill docx -a writer`,
+		Example: `  nu agent skills add anthropics/skills@frontend-design -a designer
+  nu agent skills add https://github.com/openai/skills --skill security-best-practices -a reviewer
+  nu agent skills add anthropics/skills --skill pdf --skill docx -a writer`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
@@ -955,7 +955,7 @@ agent unless --agent names it.`,
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
 			// The skills pin before the agent is asked for, so that a
-			// source airo cannot use fails first.
+			// source nu cannot use fails first.
 			var ask func([]string) (string, error)
 			if ui.Interactive(cmd.InOrStdin(), cmd.OutOrStdout()) && ui.IsTerminal(cmd.ErrOrStderr()) {
 				ask = func(names []string) (string, error) {
@@ -980,7 +980,7 @@ agent unless --agent names it.`,
 	add.Flags().StringArrayVar(&o.skills, "skill", nil, "the name of a skill in the source to add, or '*' for all; repeat for more")
 	add.Flags().BoolVar(&o.all, "all", false, "add every skill of the source")
 	add.Flags().StringVar(&o.rename, "rename", "", "the name of the skill in the agent")
-	// npx skills add -y skips its questions. airo asks only for what is
+	// npx skills add -y skips its questions. nu asks only for what is
 	// missing, so a command copied with -y works as it is.
 	add.Flags().BoolP("yes", "y", false, "")
 	_ = add.Flags().MarkHidden("yes")
@@ -1028,19 +1028,19 @@ commit, image tag or digest, and later upgrades follow it.`,
 	var so registry.Options
 	search := &cobra.Command{
 		Use:   "search QUERY",
-		Short: "Search for skills to add with airo agent skill add",
+		Short: "Search for skills to add with nu agent skill add",
 		Long: `Search asks ` + searchIn.Name() + `, the directory of skills that npx skills find
 searches, for skills that match every word of QUERY, and prints them with
-the SOURCE that airo agent skill add takes. It adds nothing.
+the SOURCE that nu agent skill add takes. It adds nothing.
 
 --owner keeps the skills of one GitHub owner. --source lists the skills in
 a GitHub repository instead, or under a path of it, by the names in their
 SKILL.md files: all of them, or those whose names have the words of QUERY.
 It takes the sources of add.`,
-		Example: `  airo agent skills search pdf
-  airo agent skills search "frontend design" --owner anthropics
-  airo agent skills search --source anthropics/skills
-  airo agent skills search security --source https://github.com/openai/skills`,
+		Example: `  nu agent skills search pdf
+  nu agent skills search "frontend design" --owner anthropics
+  nu agent skills search --source anthropics/skills
+  nu agent skills search security --source https://github.com/openai/skills`,
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			query := strings.Join(args, " ")

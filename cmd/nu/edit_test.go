@@ -71,8 +71,8 @@ func TestResourceEdit(t *testing.T) {
 				case http.MethodPatch:
 					patches.Add(1)
 					body, _ := io.ReadAll(r.Body)
-					if !strings.Contains(string(body), tt.wantPatch) || r.URL.Query().Get("fieldManager") != "airo-edit" {
-						t.Errorf("patch %s with %s, want %s by airo-edit", body, r.URL.RawQuery, tt.wantPatch)
+					if !strings.Contains(string(body), tt.wantPatch) || r.URL.Query().Get("fieldManager") != "nu-edit" {
+						t.Errorf("patch %s with %s, want %s by nu-edit", body, r.URL.RawQuery, tt.wantPatch)
 					}
 					io.WriteString(w, strings.Replace(object, "%s", "blue", 1))
 				default:

@@ -1,4 +1,4 @@
-// Package session implements airo session: list and view the person's
+// Package session implements nu session: list and view the person's
 // sessions with the project's agents, and cancel a running turn. A session
 // is not a Kubernetes resource. It lives in the agents' API, which
 // internal/agent talks to.
@@ -21,9 +21,9 @@ import (
 	"k8s.io/cli-runtime/pkg/printers"
 	"sigs.k8s.io/yaml"
 
-	"github.com/airohq/airo-cli/internal/agent"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/agent"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 const (
@@ -67,17 +67,17 @@ func NewCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 		Aliases: []string{"sessions"},
 		Short:   "List and view your conversations with agents, or cancel a running turn",
 		Long: `Session shows your sessions with the agents of the project. A session is a
-conversation with one agent: airo chat starts one and prints its ID.
+conversation with one agent: nu chat starts one and prints its ID.
 
 Sessions are private. You see only the ones you started. A session is not a
 resource of the cluster, so it has no get or delete.
 
 Without --agent, each command asks every agent of the project.`,
-		Example: `  airo session list
-  airo session list -a reviewer
-  airo session view SESSION
-  airo session cancel SESSION
-  airo chat -a reviewer -r SESSION "And the tests?"   # go on in a session`,
+		Example: `  nu session list
+  nu session list -a reviewer
+  nu session view SESSION
+  nu session cancel SESSION
+  nu chat -a reviewer -r SESSION "And the tests?"   # go on in a session`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
@@ -216,7 +216,7 @@ func view(ctx context.Context, out, errOut io.Writer, api *agent.API, o options,
 	}
 	fmt.Fprintf(out, "\nState: %s, last active %s ago\n", s.State, age(now, s.LastActive))
 	fmt.Fprintln(errOut)
-	ui.ResumeHint(errOut, fmt.Sprintf("airo chat -a %s -r %s", s.Agent, s.ID))
+	ui.ResumeHint(errOut, fmt.Sprintf("nu chat -a %s -r %s", s.Agent, s.ID))
 	return nil
 }
 
@@ -252,7 +252,7 @@ func cancel(ctx context.Context, out, errOut io.Writer, api *agent.API, o option
 		return nil
 	}
 	fmt.Fprintln(errOut, "\nThe session stays.")
-	ui.ResumeHint(errOut, fmt.Sprintf("airo chat -a %s -r %s", s.Agent, s.ID))
+	ui.ResumeHint(errOut, fmt.Sprintf("nu chat -a %s -r %s", s.Agent, s.ID))
 	return nil
 }
 
@@ -301,7 +301,7 @@ func find(ctx context.Context, api *agent.API, name, id string, answers bool) (S
 	if failed != nil {
 		return Session{}, fmt.Errorf("found no session %s of yours with %s, and %d of %d agents did not answer: %w", id, where, failures, len(names), failed)
 	}
-	return Session{}, fmt.Errorf("no session %s of yours with %s: see yours with `airo session list`", id, where)
+	return Session{}, fmt.Errorf("no session %s of yours with %s: see yours with `nu session list`", id, where)
 }
 
 // group makes the sessions of one agent from its turns: a session is the

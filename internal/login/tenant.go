@@ -18,8 +18,8 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/rest"
 
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 var tenantResource = schema.GroupVersionResource{Group: "capsule.clastix.io", Version: "v1beta2", Resource: "tenants"}
@@ -32,17 +32,17 @@ func NewTenantCommand(flags *genericclioptions.ConfigFlags, selection *Selection
 		Aliases: []string{"tenants"},
 		Short:   "Switch between the tenants you can work in",
 		Long: `Tenant makes another tenant the one your commands work in, for every later
-command of airo and kubectl. It stays in the current account: switch
-accounts with airo account. Each tenant remembers its project.
+command of nu and kubectl. It stays in the current account: switch
+accounts with nu account. Each tenant remembers its project.
 
 Without a name, choose a tenant from a list. "-" switches back to the
 previous tenant of the account. Pass --tenant NAME to another command for a
 one-time choice.`,
-		Example: `  airo tenant                 # choose from a picker
-  airo tenant acme            # switch to the tenant acme
-  airo tenant -               # switch back to the previous one
-  airo tenant list
-  airo tenant view acme       # its solutions and capabilities`,
+		Example: `  nu tenant                 # choose from a picker
+  nu tenant acme            # switch to the tenant acme
+  nu tenant -               # switch back to the previous one
+  nu tenant list
+  nu tenant view acme       # its solutions and capabilities`,
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeTenants(flags)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -64,7 +64,7 @@ one-time choice.`,
 		Short: "Show a tenant's solutions and capabilities",
 		Long: `View shows which solutions and capabilities a tenant has enabled. Without a
 name it shows the selected tenant, or your only one.`,
-		Example:           "  airo tenant view\n  airo tenant view acme",
+		Example:           "  nu tenant view\n  nu tenant view acme",
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeTenants(flags)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -226,11 +226,11 @@ func showTenant(ctx context.Context, out io.Writer, flags *genericclioptions.Con
 		names := tenantsOf(user.Groups)
 		switch len(names) {
 		case 0:
-			return fmt.Errorf("%s has no tenant membership: use `airo tenant list` to see accessible tenants, then `airo tenant view NAME`", user.Username)
+			return fmt.Errorf("%s has no tenant membership: use `nu tenant list` to see accessible tenants, then `nu tenant view NAME`", user.Username)
 		case 1:
 			name = names[0]
 		default:
-			return fmt.Errorf("you belong to several tenants (%s): name one, as in `airo tenant view NAME`", strings.Join(names, ", "))
+			return fmt.Errorf("you belong to several tenants (%s): name one, as in `nu tenant view NAME`", strings.Join(names, ", "))
 		}
 	}
 	client, err := dynamic.NewForConfig(cfg)

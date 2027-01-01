@@ -10,7 +10,7 @@ import (
 // that needs a cluster passes --kubeconfig, and help, which asks the cluster
 // for short names, finds none.
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "airo-test")
+	dir, err := os.MkdirTemp("", "nu-test")
 	if err != nil {
 		panic(err)
 	}

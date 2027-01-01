@@ -10,7 +10,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // servedKind is a kind the cluster serves, as discovery describes it.
@@ -50,7 +50,7 @@ func resources(flags *genericclioptions.ConfigFlags) ([]servedKind, error) {
 	return all, nil
 }
 
-// owners maps each kind an airo command owns, as Kind.group, to the command.
+// owners maps each kind a nu command owns, as Kind.group, to the command.
 func owners(root *cobra.Command) map[string]*cobra.Command {
 	m := map[string]*cobra.Command{}
 	for _, c := range root.Commands() {
@@ -61,14 +61,14 @@ func owners(root *cobra.Command) map[string]*cobra.Command {
 	return m
 }
 
-// NewAPIResourcesCommand returns airo api-resources: kubectl's, with the airo
+// NewAPIResourcesCommand returns nu api-resources: kubectl's, with the nu
 // command that owns each kind, so that people learn the short names.
 func NewAPIResourcesCommand(flags *genericclioptions.ConfigFlags) *cobra.Command {
 	return &cobra.Command{
 		Use:     "api-resources",
 		Short:   "List the kinds the cluster serves, with their short names",
-		Long:    ui.Wrap(`List the kinds the cluster serves, as kubectl api-resources does. Any of a kind's names runs its airo command: the plural, the singular, a short name or NAME.GROUP. A kind without a command takes the verbs every kind has.`, 76),
-		Example: "  airo api-resources",
+		Long:    ui.Wrap(`List the kinds the cluster serves, as kubectl api-resources does. Any of a kind's names runs its nu command: the plural, the singular, a short name or NAME.GROUP. A kind without a command takes the verbs every kind has.`, 76),
+		Example: "  nu api-resources",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			all, err := resources(flags)
@@ -83,7 +83,7 @@ func NewAPIResourcesCommand(flags *genericclioptions.ConfigFlags) *cobra.Command
 			for _, r := range all {
 				command := ""
 				if c := own[r.groupKind()]; c != nil {
-					command = "airo " + c.Name()
+					command = "nu " + c.Name()
 				}
 				rows = append(rows, []string{r.api.Name, strings.Join(r.api.ShortNames, ","), command,
 					r.gv.String(), strconv.FormatBool(r.api.Namespaced), r.api.Kind})
@@ -95,7 +95,7 @@ func NewAPIResourcesCommand(flags *genericclioptions.ConfigFlags) *cobra.Command
 
 // clusterAliases adds to the help of a command that owns a kind the short
 // names the cluster gives the kind. Help asks quietly, as a completion: it
-// never signs in, and without an answer the help shows what airo knows.
+// never signs in, and without an answer the help shows what nu knows.
 func clusterAliases(cmd *cobra.Command, flags *genericclioptions.ConfigFlags) {
 	kind := cmd.Annotations[kindAnnotation]
 	if kind == "" || !PrepareCompletion(flags) {

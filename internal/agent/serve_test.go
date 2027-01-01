@@ -23,8 +23,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	"github.com/airohq/airo-cli/internal/expiry"
-	"github.com/airohq/airo-cli/internal/tunnel"
+	"github.com/nukindinc/nu-cli/internal/expiry"
+	"github.com/nukindinc/nu-cli/internal/tunnel"
 )
 
 func TestLocalAgentCommandArguments(t *testing.T) {
@@ -94,7 +94,7 @@ func TestLocalCommandsRequireCredentialsBeforeClusterAccess(t *testing.T) {
 			w.Header().Set("API-Version", "1.54")
 			return
 		}
-		if r.Method != "GET" || !strings.Contains(r.URL.Path, "/volumes/airo-") {
+		if r.Method != "GET" || !strings.Contains(r.URL.Path, "/volumes/nu-") {
 			t.Errorf("unexpected Engine call: %s %s", r.Method, r.URL.Path)
 		}
 		http.NotFound(w, r)

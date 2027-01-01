@@ -1,6 +1,6 @@
-// Package login implements airo login, logout, account, tenant and project,
-// which write the kubeconfig, and airo credential, the kubeconfig
-// exec plugin that hands the signed-in person's token to kubectl and airo.
+// Package login implements nu login, logout, account, tenant and project,
+// which write the kubeconfig, and nu credential, the kubeconfig
+// exec plugin that hands the signed-in person's token to kubectl and nu.
 package login
 
 import (
@@ -19,8 +19,8 @@ import (
 	clientauthv1 "k8s.io/client-go/pkg/apis/clientauthentication/v1"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 const (
@@ -30,7 +30,7 @@ const (
 	tenantGroupPrefix    = "tenant:"
 	defaultProjectSuffix = "-default"
 	// defaultContext is the context of a first sign-in.
-	defaultContext = "airo"
+	defaultContext = "nu"
 )
 
 // platform is where to sign in, from the flags. An empty field means the
@@ -54,14 +54,14 @@ func NewCommand(flags *genericclioptions.ConfigFlags, selection *Selection) *cob
 		Short: "Sign in to the platform",
 		Long: `Login signs you in through the browser. Whoever confirms the sign-in is
 the account: a new account is added next to your others, and signing in
-again as a known one refreshes it. airo keeps the tokens in your cache
+again as a known one refreshes it. nu keeps the tokens in your cache
 directory and refreshes them.
 
 Each tenant your account belongs to is added, and each remembers its
 project. With several, login asks which one to work in, with the last one
 marked. A tenant the account has left is removed. An account without
 tenants, such as a platform admin's, works without one until you choose one
-with airo tenant NAME.
+with nu tenant NAME.
 
 The first time, pass where the platform is: --server, --issuer, --client-id
 and the API server's certificate authority. The platform's admin gives you
@@ -70,16 +70,16 @@ the values. Later sign-ins, also as another account, reuse them.
 An account is named after your email address. --name gives it a shorter
 name, such as admin; signing in again keeps the name, and --name renames it.
 
-To add another account, run airo login again and confirm as that person.
+To add another account, run nu login again and confirm as that person.
 The browser remembers who signed in last, so use a private window.`,
 		Example: `  # the first time
-  airo login --server https://api.example.com:6443 --certificate-authority ca.crt \
+  nu login --server https://api.example.com:6443 --certificate-authority ca.crt \
     --issuer https://login.example.com/ --client-id abc123
 
-  airo login                              # sign in again, or as another account
-  airo login --tenant acme                # choose a tenant when signing in
-  airo login --name admin                 # name the account admin
-  airo login --account anna@example.com   # sign in again as this account only`,
+  nu login                              # sign in again, or as another account
+  nu login --tenant acme                # choose a tenant when signing in
+  nu login --name admin                 # name the account admin
+  nu login --account anna@example.com   # sign in again as this account only`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			var err error
@@ -117,7 +117,7 @@ func readCA(file, data string) ([]byte, error) {
 	return nil, nil
 }
 
-// NewCredentialCommand returns the exec plugin that airo login writes into
+// NewCredentialCommand returns the exec plugin that nu login writes into
 // the kubeconfig. People do not run it.
 func NewCredentialCommand() *cobra.Command {
 	var o oidc
@@ -171,7 +171,7 @@ func oidcOf(cfg *clientcmdapi.Config, name string) (oidc, error) {
 	return oidcFrom(cfg.AuthInfos[kctx.AuthInfo])
 }
 
-// oidcFrom reads the issuer and client ID from a user's exec plugin: airo
+// oidcFrom reads the issuer and client ID from a user's exec plugin: nu
 // credential, or kubelogin (kubectl oidc-login) as the platform's admins
 // hand it out.
 func oidcFrom(user *clientcmdapi.AuthInfo) (oidc, error) {
@@ -200,9 +200,9 @@ func execUser(o oidc, origin string) *clientcmdapi.AuthInfo {
 		LocationOfOrigin: origin,
 		Exec: &clientcmdapi.ExecConfig{
 			APIVersion:      execAPIVersion,
-			Command:         "airo",
+			Command:         "nu",
 			Args:            []string{"credential", "--issuer=" + o.issuer, "--client-id=" + o.clientID, "--session=" + o.session},
-			InstallHint:     "Install airo: brew install airohq/tap/airo",
+			InstallHint:     "Install nu: brew install nukindinc/tap/nu",
 			InteractiveMode: clientcmdapi.IfAvailableExecInteractiveMode,
 		},
 	}
@@ -221,8 +221,8 @@ func writeSelection(out io.Writer, tenant, project string) {
 		tenant = "none"
 	}
 	if project == "" {
-		// Only airo's own words are rendered, never a name from the cluster.
-		project = ui.NewStyles(out).Message("none (choose one with `airo project`)")
+		// Only nu's own words are rendered, never a name from the cluster.
+		project = ui.NewStyles(out).Message("none (choose one with `nu project`)")
 	}
 	fmt.Fprintf(out, "Tenant:  %s\nProject: %s\n", tenant, project)
 }

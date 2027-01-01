@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/pflag"
 )
 
-const flagSection = "airo-help-section"
+const flagSection = "nu-help-section"
 
 // FlagGroup lists the flags that share a help heading.
 type FlagGroup struct {

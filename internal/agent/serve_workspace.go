@@ -46,7 +46,7 @@ type volumeEngine interface {
 
 func newTemporaryWorkspace(a *unstructured.Unstructured, scope string, cluster kube.Reader, out io.Writer) *temporaryWorkspace {
 	return &temporaryWorkspace{
-		name: "airo-serve-" + rand.Text(), scope: scope, namespace: a.GetNamespace(),
+		name: "nu-serve-" + rand.Text(), scope: scope, namespace: a.GetNamespace(),
 		agent: a.GetName(), uid: string(a.GetUID()), cluster: cluster, out: out,
 	}
 }

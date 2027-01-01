@@ -4,7 +4,7 @@ import (
 	"github.com/spf13/cobra"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 
-	"github.com/airohq/airo-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/generic"
 )
 
 // SetUpCompletion makes shell completion choose its account, tenant and
@@ -18,7 +18,7 @@ func SetUpCompletion(root *cobra.Command, flags *genericclioptions.ConfigFlags, 
 	generic.CompleteFlag(root, "context", completeContexts(flags))
 }
 
-// completeProjects lists the projects of the selected tenant, as airo project
+// completeProjects lists the projects of the selected tenant, as nu project
 // list does.
 func completeProjects(flags *genericclioptions.ConfigFlags, selection *Selection) func(string) []string {
 	return generic.Names(flags, projectResource.GroupResource().String(), func() string {
@@ -30,7 +30,7 @@ func completeTenants(flags *genericclioptions.ConfigFlags) func(string) []string
 	return generic.Names(flags, tenantResource.GroupResource().String(), nil)
 }
 
-// completeContexts lists the sign-ins in the kubeconfig, as airo context list
+// completeContexts lists the sign-ins in the kubeconfig, as nu context list
 // does. It needs no network.
 func completeContexts(flags *genericclioptions.ConfigFlags) func(string) []string {
 	return func(prefix string) []string {

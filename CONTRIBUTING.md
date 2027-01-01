@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping with `airo`. Before you change code, read
+Thanks for helping with `nu`. Before you change code, read
 [AGENTS.md](AGENTS.md) for the layout and rules, and
 [DESIGN.md](DESIGN.md) for how commands look and behave.
 
@@ -25,4 +25,4 @@ their history.
 - Use made-up names such as `acme`, `beta` and `example.com`, never a
   customer, tenant, person or email address.
 - Don't describe a security weakness that is not fixed and released, in
-  airo or in the platform. Report it as [SECURITY.md](SECURITY.md) says.
+  nu or in the platform. Report it as [SECURITY.md](SECURITY.md) says.

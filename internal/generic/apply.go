@@ -14,7 +14,9 @@ import (
 	"k8s.io/cli-runtime/pkg/resource"
 )
 
-// fieldManager names airo as the owner of the fields it applies.
+// fieldManager names the owner of the fields apply sets. It keeps the
+// CLI's earlier name: the API server stores it on every applied resource,
+// and a new name would conflict with the fields applied before.
 const fieldManager = "airo"
 
 // NewApplyCommand returns the apply command.
@@ -26,9 +28,9 @@ func NewApplyCommand(flags *genericclioptions.ConfigFlags, checkProject func(con
 		Long: `Apply creates or updates the resources in YAML or JSON files, like
 kubectl apply --server-side. A resource without a namespace goes to the
 context's namespace.`,
-		Example: `  airo apply -f agent.yaml
-  airo apply -f manifests/         # every file in a directory
-  cat agent.yaml | airo apply -f -`,
+		Example: `  nu apply -f agent.yaml
+  nu apply -f manifests/         # every file in a directory
+  cat agent.yaml | nu apply -f -`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ns, enforce, err := flags.ToRawKubeConfigLoader().Namespace()

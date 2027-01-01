@@ -3,7 +3,7 @@ package main
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 func init() {
@@ -11,9 +11,9 @@ func init() {
 }
 
 // The root groups commands and shows the resource grammar, and no flags, as
-// kubectl's does: its own flags are the read and write flags of airo KIND
+// kubectl's does: its own flags are the read and write flags of nu KIND
 // VERB, which that verb's help shows. Subcommands keep their own usage,
-// aliases and flags. Global flags live under airo options.
+// aliases and flags. Global flags live under nu options.
 const usageTemplate = `Usage:{{if .HasParent}}{{if .Runnable}}
   {{.UseLine}}{{end}}{{if .HasAvailableSubCommands}}
   {{.CommandPath}} [command]{{end}}{{else}}
@@ -40,7 +40,7 @@ Flags:
 {{.}}{{end}}
 
 {{if .HasAvailableSubCommands}}Use "{{.CommandPath}} [command] --help" for more information about a command.
-{{end}}Use "airo options" to see global command-line options.{{with index .Annotations "helpHint"}}
+{{end}}Use "nu options" to see global command-line options.{{with index .Annotations "helpHint"}}
 {{.}}{{end}}
 `
 
@@ -53,7 +53,7 @@ func newOptionsCommand() *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.SetHelpTemplate(`Global options for all airo commands:
+	cmd.SetHelpTemplate(`Global options for all nu commands:
 
 {{.InheritedFlags.FlagUsages}}`)
 	return cmd

@@ -15,7 +15,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // The MCP kind as the cluster serves it. internal/mcp names it for the
@@ -120,7 +120,7 @@ func TestCreateGivesTheAgentItsMCPs(t *testing.T) {
 	for _, line := range []string{
 		"  mcp:      github-issues  acme-github, tools: list_issues, get_issue\n",
 		"  mcp:      github  acme-github, all tools, not ready\n",
-		"  ! mcp github is not ready: waiting for the connection. The agent can use it once it is: see why with `airo mcp describe github`\n",
+		"  ! mcp github is not ready: waiting for the connection. The agent can use it once it is: see why with `nu mcp describe github`\n",
 	} {
 		if !strings.Contains(out, line) {
 			t.Errorf("output %q lacks %q", out, line)
@@ -143,8 +143,8 @@ func TestCreateGivesTheAgentItsMCPs(t *testing.T) {
 func TestCreateRefusesAnMCPTheProjectLacks(t *testing.T) {
 	c := fake.NewClientBuilder().WithObjects(harness("main", "claude"), model("sonnet"), projectMCP("github", true)).Build()
 	_, err := run(t, c, options{prompt: "You triage.", mcps: []string{"github", "gone"}})
-	if err == nil || !strings.Contains(err.Error(), "project team has no mcp gone") || !strings.Contains(err.Error(), "`airo mcp list`") {
-		t.Fatalf("create = %v, want an error that names the mcp gone and airo mcp list", err)
+	if err == nil || !strings.Contains(err.Error(), "project team has no mcp gone") || !strings.Contains(err.Error(), "`nu mcp list`") {
+		t.Fatalf("create = %v, want an error that names the mcp gone and nu mcp list", err)
 	}
 	a := resource(agentGVK, "my-agent", nil)
 	if err := c.Get(context.Background(), client.ObjectKeyFromObject(a), a); !apierrors.IsNotFound(err) {

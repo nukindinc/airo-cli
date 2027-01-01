@@ -85,7 +85,7 @@ jobs:
       - run: go test -race ./...
 
   # Known vulnerabilities that the code reaches, in dependencies and in Go
-  # itself. airo runs on people's machines with their Kubernetes token.
+  # itself. nu runs on people's machines with their Kubernetes token.
   vulnerabilities:
     needs: changes
     # Runs in full if the changes job itself fails.

@@ -9,12 +9,12 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/choice"
-	"github.com/airohq/airo-cli/internal/condition"
-	"github.com/airohq/airo-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/choice"
+	"github.com/nukindinc/nu-cli/internal/condition"
+	"github.com/nukindinc/nu-cli/internal/generic"
 )
 
-// Info is what another command, such as airo trigger create, reads of a
+// Info is what another command, such as nu trigger create, reads of a
 // Connection.
 type Info struct {
 	Name, Connector string
@@ -103,7 +103,7 @@ func mcpCaller(conn *unstructured.Unstructured, caller string) MCPCaller {
 var connections = choice.Kind{
 	Noun: "connection", Plural: "connections", Flag: "--connection",
 	Note:    note,
-	Missing: "create one with `airo connection create`",
+	Missing: "create one with `nu connection create`",
 }
 
 // note says what a Connection connects, in the list of choices.
@@ -126,7 +126,7 @@ func Choose(ctx context.Context, c client.Client, tenant, name string, pick choi
 	list.SetGroupVersionKind(connectionGVK.GroupVersion().WithKind(connectionGVK.Kind + "List"))
 	if err := c.List(ctx, list, client.MatchingLabels{tenantLabel: tenant}); err != nil {
 		if meta.IsNoMatchError(err) {
-			return Info{}, fmt.Errorf("the cluster does not serve %s: connections may be turned off, or this airo does not match the cluster, update it", resource)
+			return Info{}, fmt.Errorf("the cluster does not serve %s: connections may be turned off, or this nu does not match the cluster, update it", resource)
 		}
 		return Info{}, needsConnections.ExplainTenant(tenant, "connections", fmt.Errorf("list the connections of tenant %s: %w", tenant, err))
 	}

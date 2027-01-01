@@ -17,7 +17,7 @@ import (
 	"k8s.io/client-go/rest"
 	kube "sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
 )
 
 // CallRule grants access to the caller endpoint of one project Tunnel.

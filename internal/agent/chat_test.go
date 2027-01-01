@@ -95,7 +95,7 @@ func TestPick(t *testing.T) {
 
 	// None.
 	c = fake.NewClientBuilder().Build()
-	if _, err := pick(ctx, c, "team", "", never); err == nil || !strings.Contains(err.Error(), "airo agent create") {
+	if _, err := pick(ctx, c, "team", "", never); err == nil || !strings.Contains(err.Error(), "nu agent create") {
 		t.Errorf("no agent: %v", err)
 	}
 }
@@ -512,10 +512,10 @@ func TestTurnFails(t *testing.T) {
 		"rejected task":        {stream(result(`{"task":{"contextId":"ctx-1","status":{"state":"TASK_STATE_REJECTED"}}}`)), "turned the prompt down"},
 		"error in the stream":  {stream(result(submitted), "data: "+rpcError(-32603, "it broke")+"\n\n"), "it broke"},
 		"error before it":      {plain(rpcError(-32001, "no such session")), "no such session"},
-		"unauthenticated call": {plain(rpcError(-31401, "no")), "airo login"},
+		"unauthenticated call": {plain(rpcError(-31401, "no")), "nu login"},
 		"unauthorized call":    {plain(rpcError(-31403, "no")), "no access to this tenant's agents"},
-		"another version":      {plain(rpcError(-32009, "served 1.1")), "update airo"},
-		"401":                  {status(401), "sign in again with `airo login`"},
+		"another version":      {plain(rpcError(-32009, "served 1.1")), "update nu"},
+		"401":                  {status(401), "sign in again with `nu login`"},
 		"403":                  {status(403), "no access to this tenant's agents"},
 		"404":                  {status(404), "/agents/team/reviewer"},
 		"500":                  {status(500), "500 Internal Server Error"},
@@ -557,7 +557,7 @@ func TestOnceSaysHowToResume(t *testing.T) {
 	if err := s.once(context.Background(), "Say hello"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(errOut.String(), "airo chat -a reviewer -r ctx-1") {
+	if !strings.Contains(errOut.String(), "nu chat -a reviewer -r ctx-1") {
 		t.Errorf("notes %q lack how to resume", errOut.String())
 	}
 }
@@ -581,7 +581,7 @@ func TestCtrlCDetaches(t *testing.T) {
 	if out.String() != "I start\n" {
 		t.Errorf("output = %q", out.String())
 	}
-	if !strings.Contains(errOut.String(), "airo chat -a reviewer -r ctx-1") {
+	if !strings.Contains(errOut.String(), "nu chat -a reviewer -r ctx-1") {
 		t.Errorf("notes %q lack how to resume", errOut.String())
 	}
 }
@@ -606,7 +606,7 @@ func TestConverseSendsEachLineToOneSession(t *testing.T) {
 	if out.String() != "Yes.\nYes.\n" {
 		t.Errorf("output = %q", out.String())
 	}
-	if !strings.Contains(errOut.String(), "airo chat -a reviewer -r ctx-1") {
+	if !strings.Contains(errOut.String(), "nu chat -a reviewer -r ctx-1") {
 		t.Errorf("notes %q lack how to resume", errOut.String())
 	}
 }
@@ -642,8 +642,8 @@ func TestSessionStore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Base(filepath.Dir(store.path)) != "airo" {
-		t.Errorf("path = %s, want it in the directory airo", store.path)
+	if filepath.Base(filepath.Dir(store.path)) != "nu" {
+		t.Errorf("path = %s, want it in the directory nu", store.path)
 	}
 
 	reviewer := sessionKey("https://cluster.example.com", "team", "reviewer")
@@ -676,10 +676,10 @@ func TestSessionStore(t *testing.T) {
 	}
 }
 
-// root is the command as cmd/airo builds it, with kubectl's flags.
+// root is the command as cmd/nu builds it, with kubectl's flags.
 func root() *cobra.Command {
 	flags := genericclioptions.NewConfigFlags(true)
-	root := &cobra.Command{Use: "airo"}
+	root := &cobra.Command{Use: "nu"}
 	flags.AddFlags(root.PersistentFlags())
 	root.AddCommand(NewCommand(flags), NewChatCommand(flags))
 	return root
@@ -696,7 +696,7 @@ func TestChatAcceptsAgentVerbsAsPrompts(t *testing.T) {
 	} {
 		cmd, _, err := root().Find(strings.Fields(line))
 		if err != nil || cmd.Name() != want {
-			t.Errorf("airo %s runs %q, %v; want %q", line, cmd.Name(), err, want)
+			t.Errorf("nu %s runs %q, %v; want %q", line, cmd.Name(), err, want)
 		}
 	}
 }

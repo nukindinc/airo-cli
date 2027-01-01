@@ -9,8 +9,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/airohq/airo-cli/internal/await"
-	"github.com/airohq/airo-cli/internal/wizard"
+	"github.com/nukindinc/nu-cli/internal/await"
+	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
 // connectorObject is the Connector github as the cluster holds it, with
@@ -64,12 +64,12 @@ func TestCreateWithResources(t *testing.T) {
 	if got, _, _ := unstructured.NestedStringSlice(createdSpec(t, c), "resources"); strings.Join(got, ",") != "shop,web" {
 		t.Errorf("resources = %v, want shop and web", got)
 	}
-	for _, want := range []string{"  resources:  shop, web\n", "Only the project's agents can use it", "airo agent mcp add shop --agent AGENT"} {
+	for _, want := range []string{"  resources:  shop, web\n", "Only the project's agents can use it", "nu agent mcp add shop --agent AGENT"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output:\n%s\nlacks %q", &out, want)
 		}
 	}
-	if strings.Contains(out.String(), "airo mcp install") {
+	if strings.Contains(out.String(), "nu mcp install") {
 		t.Errorf("output names install for an MCP people cannot use:\n%s", &out)
 	}
 }
@@ -83,7 +83,7 @@ func TestCreateWithResourcesForBothCallers(t *testing.T) {
 	if err := create(t.Context(), &out, c, nil, "acme", "acme-default", "shop", o); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "airo mcp install shop") || strings.Contains(out.String(), "Only") {
+	if !strings.Contains(out.String(), "nu mcp install shop") || strings.Contains(out.String(), "Only") {
 		t.Errorf("output:\n%s", &out)
 	}
 }
@@ -118,7 +118,7 @@ func TestCreateSendsResourcesWhereTheConnectorIsUnknown(t *testing.T) {
 	if got, _, _ := unstructured.NestedStringSlice(createdSpec(t, c), "resources"); len(got) != 1 {
 		t.Errorf("resources = %v", got)
 	}
-	if !strings.Contains(out.String(), "See who can use it with:") || strings.Contains(out.String(), "airo agent mcp add") {
+	if !strings.Contains(out.String(), "See who can use it with:") || strings.Contains(out.String(), "nu agent mcp add") {
 		t.Errorf("output:\n%s", &out)
 	}
 }
@@ -173,7 +173,7 @@ func TestInstallAndLoginRefuseAnMCPForAgentsOnly(t *testing.T) {
 	s, _, _ := testSession(t, p, a, shop, callersOf(mcpObject("nobody", true), false, false))
 	err := s.install(t.Context(), "shop")
 	if err == nil || !strings.Contains(err.Error(), "its connector can limit only the project's agents to them") ||
-		!strings.Contains(err.Error(), "airo agent mcp add shop --agent AGENT") {
+		!strings.Contains(err.Error(), "nu agent mcp add shop --agent AGENT") {
 		t.Errorf("install = %v", err)
 	}
 	if err := s.install(t.Context(), "nobody"); err == nil || !strings.Contains(err.Error(), "nobody can use it") {

@@ -20,9 +20,9 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/airohq/airo-cli/internal/dryrun"
-	"github.com/airohq/airo-cli/internal/generic"
-	"github.com/airohq/airo-cli/internal/ui"
+	"github.com/nukindinc/nu-cli/internal/dryrun"
+	"github.com/nukindinc/nu-cli/internal/generic"
+	"github.com/nukindinc/nu-cli/internal/ui"
 )
 
 // A project is a Namespace. The platform's API lists the ones the person
@@ -90,7 +90,7 @@ func NewProjectCommand(flags *genericclioptions.ConfigFlags, selection *Selectio
 		}
 		return send(ctx, c, name)
 	}
-	// The project airo login chooses at a first sign-in.
+	// The project nu login chooses at a first sign-in.
 	defaultOf := func(ctx context.Context) (string, error) {
 		if selection.Tenant != "" {
 			return selection.Tenant + defaultProjectSuffix, nil
@@ -111,14 +111,14 @@ func NewProjectCommand(flags *genericclioptions.ConfigFlags, selection *Selectio
 		Aliases: []string{"projects"},
 		Short:   "Switch between your projects",
 		Long: `Project makes another project the one your commands work in, for every
-later command of airo and kubectl. Each tenant remembers its project.
+later command of nu and kubectl. Each tenant remembers its project.
 
 Without a name, choose a project from a list. "-" switches back to the
 previous project. Pass --project NAME to another command for a one-time choice.`,
-		Example: `  airo project                # choose from a picker
-  airo project acme-web       # switch to the project acme-web
-  airo project -              # switch back to the previous one
-  airo project list`,
+		Example: `  nu project                # choose from a picker
+  nu project acme-web       # switch to the project acme-web
+  nu project -              # switch back to the previous one
+  nu project list`,
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: generic.FirstArg(completeProjects(flags, selection)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -174,8 +174,8 @@ previous project. Pass --project NAME to another command for a one-time choice.`
 		Long: `Create makes a new project, a namespace of the platform. The platform
 decides which names you may take, such as ones that start with your
 tenant's name, and how many projects you may have.`,
-		Example: `  airo project create acme-web
-  airo project acme-web       # then work in it`,
+		Example: `  nu project create acme-web
+  nu project acme-web       # then work in it`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dry.Active() {
@@ -190,9 +190,9 @@ tenant's name, and how many projects you may have.`,
 				_, err = dryrun.Finish(c)
 				return err
 			}
-			switchTo := "airo project " + args[0]
+			switchTo := "nu project " + args[0]
 			if cmd.Flags().Changed("tenant") {
-				switchTo = "airo tenant " + selection.Tenant + " --project " + args[0]
+				switchTo = "nu tenant " + selection.Tenant + " --project " + args[0]
 			}
 			return createProject(cmd.Context(), cmd.OutOrStdout(), args[0], create, list, time.Minute, switchTo)
 		},
@@ -216,11 +216,11 @@ tenant's name, and how many projects you may have.`,
 	deleteCmd.PreRunE = checkNamed
 	deleteCmd.Short = "Delete a project and everything in it"
 	deleteCmd.Long = `Delete removes a project and everything in it. When your commands work in
-it, airo switches them to the project you were in before, or else to your
-default project, as airo login chooses it.`
+it, nu switches them to the project you were in before, or else to your
+default project, as nu login chooses it.`
 	editCmd := generic.NewEditCommand(flags, projectResource.Resource)
 	editCmd.PreRunE = checkNamed
-	editCmd.Example = "  airo project edit acme-web"
+	editCmd.Example = "  nu project edit acme-web"
 	generic.AddBasic(cmd, editCmd, deleteCmd)
 	// Complete the tenant's projects, as list shows them.
 	for _, verb := range cmd.Commands() {
@@ -242,7 +242,7 @@ func createProject(ctx context.Context, out io.Writer, name string, create proje
 	}
 	fmt.Fprintf(out, "Created project %s\n", name)
 	// The platform's API lists a project only once the person's role in it
-	// exists, a few seconds later. Until then airo project NAME refuses it.
+	// exists, a few seconds later. Until then nu project NAME refuses it.
 	deadline := time.Now().Add(wait)
 	for {
 		if names, err := projectNames(ctx, list); err == nil && slices.Contains(names, name) {
@@ -276,7 +276,7 @@ func switchAfterProjectDeletion(ctx context.Context, out io.Writer, access clien
 		return nil
 	}
 	// The context worked in the deleted project: move it to the project it
-	// was in before, or else to the one airo login would choose.
+	// was in before, or else to the one nu login would choose.
 	stay := func() error {
 		tenant, err := storedTenant(kctx)
 		if err != nil {
@@ -287,10 +287,10 @@ func switchAfterProjectDeletion(ctx context.Context, out io.Writer, access clien
 			if err := edit.save(cfg); err != nil {
 				return err
 			}
-			ui.Next(out, fmt.Sprintf("Tenant %s has no project selected. Choose one with:", tenant), "airo project")
+			ui.Next(out, fmt.Sprintf("Tenant %s has no project selected. Choose one with:", tenant), "nu project")
 			return nil
 		}
-		ui.Next(out, "Your commands still work in it. Choose another with:", "airo project")
+		ui.Next(out, "Your commands still work in it. Choose another with:", "nu project")
 		return nil
 	}
 	if _, err := oidcOf(cfg, kctxName); err != nil {
@@ -334,9 +334,9 @@ func switchProject(ctx context.Context, out io.Writer, access clientcmd.ConfigAc
 	if name == "" {
 		name = cfg.CurrentContext
 	}
-	// Only a sign-in is changed: another cluster's context is not airo's.
+	// Only a sign-in is changed: another cluster's context is not nu's.
 	if _, err := oidcOf(cfg, name); err != nil {
-		return fmt.Errorf("%w: sign in with `airo login`", contextError(name, err))
+		return fmt.Errorf("%w: sign in with `nu login`", contextError(name, err))
 	}
 	created := false
 	if tenant != "" {
@@ -353,7 +353,7 @@ func switchProject(ctx context.Context, out io.Writer, access clientcmd.ConfigAc
 
 	if target == previousArg {
 		if target = store.get(); target == "" {
-			return errors.New("this machine remembers no previous project: name one, or choose with `airo project`")
+			return errors.New("this machine remembers no previous project: name one, or choose with `nu project`")
 		}
 	}
 	names, err := projectNames(ctx, list)
@@ -427,7 +427,7 @@ func projectNames(ctx context.Context, list projectLister) ([]string, error) {
 }
 
 // newPreviousProjectStore remembers the project the person switched away
-// from in one context, for airo project -. The file is named by the
+// from in one context, for nu project -. The file is named by the
 // context's name, encoded, because that name can hold any character.
 func newPreviousProjectStore(context string) (previousStore, error) {
 	return newPreviousIn("project", context)
