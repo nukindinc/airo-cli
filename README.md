@@ -252,10 +252,10 @@ The name must be one of your projects.
 | `nu project delete NAME` | Deletes the project and everything in it. If your commands work in it, they switch to the project you were in before, as `nu project -`, or else to your default project, as `nu login` chooses it |
 
 With a tenant selected, the project list and picker show its projects.
-`nu project create airohq-test --tenant airohq` sets the
+`nu project create acme-test --tenant acme` sets the
 `capsule.clastix.io/tenant` label on the new project, including when a
-platform admin creates the tenant's first project. After `nu tenant airohq`,
-the shorter `nu project create airohq-test` sets the same label.
+platform admin creates the tenant's first project. After `nu tenant acme`,
+the shorter `nu project create acme-test` sets the same label.
 
 **The platform decides which projects you may create and delete.** A
 customer's name must start with the tenant's name and a dash, such as
@@ -447,7 +447,7 @@ $ nu agent create laptop --local --prompt "You code." --dry-run=server
 agent.api.kagent.dev/laptop created (server dry run)
 tunnel.tunnels.airohq.dev/laptop created (server dry run)
 egresspolicy.api.kagent.dev/laptop created (server dry run)
-role.rbac.authorization.k8s.io/airo-local-call-0b047738-… created (server dry run)
+role.rbac.authorization.k8s.io/nucli-local-call-0b047738-… created (server dry run)
 rolebinding.rbac.authorization.k8s.io/laptop created (server dry run)
 harness.api.kagent.dev/laptop created (server dry run)
 

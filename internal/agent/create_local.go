@@ -70,7 +70,7 @@ func provisionLocalRelay(ctx context.Context, c client.Client, a *unstructured.U
 	owner.BlockOwnerDeletion = nil
 	// The project admission policy reserves this role name for a single
 	// Tunnel call grant. It cannot resolve to an unrelated existing Role.
-	roleName := "airo-local-call-" + string(a.GetUID())
+	roleName := "nucli-local-call-" + string(a.GetUID())
 	if a.GetUID() == "" {
 		dryrun.Note(c, "the API server gives the Agent its UID, which ends the Role's name: `--dry-run=server` shows it")
 	}

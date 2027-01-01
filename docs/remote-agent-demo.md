@@ -7,7 +7,7 @@ Use the same Nu context and project namespace in both terminals.
 In a project with the agents, tunnels and local-agents capabilities, run:
 
 ```sh
-project=airohq-default
+project=acme-default
 agent=laptop-demo
 nu -n "$project" agent create "$agent" --local --prompt "You are a concise coding assistant."
 ```
@@ -48,10 +48,10 @@ nu -n "$project" agent connect "$agent" --harness codex --sandbox container -v
 In a second terminal, use the same namespace and Agent name.
 
 ```sh
-nu -n airohq-default chat -a laptop-demo 'What is 17 times 23?'
+nu -n acme-default chat -a laptop-demo 'What is 17 times 23?'
 ```
 
 The first turn starts the local container. Ctrl-C in the serving terminal
 disconnects the machine. Reconnect later with the same connect command. The
 Agent and Tunnel keep their identities. To continue the conversation, run
-`nu -n airohq-default chat -a laptop-demo -c` from the same client.
+`nu -n acme-default chat -a laptop-demo -c` from the same client.
