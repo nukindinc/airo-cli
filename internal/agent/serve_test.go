@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/airohq/kagent-remote-harness/runner/supervisor"
+	"github.com/nukindinc/kagent-remote-harness/runner/supervisor"
 	"github.com/spf13/cobra"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"

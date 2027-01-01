@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/airohq/kagent-remote-harness/runner/supervisor"
+	"github.com/nukindinc/kagent-remote-harness/runner/supervisor"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
