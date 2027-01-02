@@ -46,10 +46,10 @@ func mcpObject(name string, ready bool, tools ...string) *unstructured.Unstructu
 
 func connectionObject(tenant, name string) *unstructured.Unstructured {
 	c := &unstructured.Unstructured{}
-	c.SetAPIVersion("airohq.dev/v1alpha1")
+	c.SetAPIVersion("nukind.io/v1alpha1")
 	c.SetKind("Connection")
 	c.SetName(name)
-	c.SetLabels(map[string]string{"airohq.dev/tenant": tenant})
+	c.SetLabels(map[string]string{"nukind.io/tenant": tenant})
 	c.Object["spec"] = map[string]any{"connectorRef": map[string]any{"name": "github"}}
 	return c
 }
@@ -153,7 +153,7 @@ func TestCreate(t *testing.T) {
 	if err := c.Get(t.Context(), client.ObjectKey{Namespace: "acme-default", Name: "github-issues"}, got); err != nil {
 		t.Fatal(err)
 	}
-	if got.GetAPIVersion() != "mcp.airohq.dev/v1alpha1" || got.GetKind() != "MCP" {
+	if got.GetAPIVersion() != "mcp.nukind.io/v1alpha1" || got.GetKind() != "MCP" {
 		t.Errorf("created %s %s", got.GetAPIVersion(), got.GetKind())
 	}
 	spec, _ := json.Marshal(got.Object["spec"])

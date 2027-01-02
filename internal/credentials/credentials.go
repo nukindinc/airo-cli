@@ -24,8 +24,8 @@ import (
 	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-var requests = schema.GroupVersionResource{Group: "credentials.airohq.dev", Version: "v1alpha1", Resource: "credentialrequests"}
-var submissions = schema.GroupVersionResource{Group: "submissions.airohq.dev", Version: "v1alpha1", Resource: "credentialsubmissions"}
+var requests = schema.GroupVersionResource{Group: "credentials.nukind.io", Version: "v1alpha1", Resource: "credentialrequests"}
+var submissions = schema.GroupVersionResource{Group: "submissions.nukind.io", Version: "v1alpha1", Resource: "credentialsubmissions"}
 
 func NewCommand(flags *genericclioptions.ConfigFlags, tenant func() string) *cobra.Command {
 	cmd := &cobra.Command{Use: "credentialrequest", Aliases: []string{"credentialrequests"}, Short: "Manage credential requests", Args: cobra.NoArgs, RunE: func(c *cobra.Command, _ []string) error { return c.Help() }}

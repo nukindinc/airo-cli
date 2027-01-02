@@ -336,7 +336,7 @@ func build(ns, name string, o options) *unstructured.Unstructured {
 	return a
 }
 
-const localAgentLabel = "airohq.dev/local"
+const localAgentLabel = "nukind.io/local"
 
 func relayPolicies(name string) []any {
 	return []any{map[string]any{"name": name}}
@@ -354,8 +354,8 @@ const agentNeedsOne = "an agent needs one: ask who runs the platform, or add one
 
 var (
 	agents    = kindRef{agentGVK, choice.Kind{Noun: "agent", Plural: "agents", Flag: "--agent", Missing: "make one with `nu agent create`"}}
-	harnesses = kindRef{harnessGVK, choice.Kind{Noun: "harness", Plural: "harnesses", Flag: "--harness", Marker: "airohq.dev/default-harness", Note: runtime, Missing: agentNeedsOne}}
-	models    = kindRef{modelConfigGVK, choice.Kind{Noun: "model", Plural: "models", Flag: "--model", Marker: "airohq.dev/default-model", Missing: agentNeedsOne}}
+	harnesses = kindRef{harnessGVK, choice.Kind{Noun: "harness", Plural: "harnesses", Flag: "--harness", Marker: "nukind.io/default-harness", Note: runtime, Missing: agentNeedsOne}}
+	models    = kindRef{modelConfigGVK, choice.Kind{Noun: "model", Plural: "models", Flag: "--model", Marker: "nukind.io/default-model", Missing: agentNeedsOne}}
 )
 
 // choose honours an explicit name. The wizard offers the project's resources

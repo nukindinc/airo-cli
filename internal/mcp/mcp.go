@@ -41,9 +41,9 @@ import (
 
 // The kind behind nu mcp, named only here. The CLI reads it as
 // unstructured and uses only the fields it needs (MCP API v1alpha1).
-var mcpGVK = schema.GroupVersionKind{Group: "mcp.airohq.dev", Version: "v1alpha1", Kind: "MCP"}
+var mcpGVK = schema.GroupVersionKind{Group: "mcp.nukind.io", Version: "v1alpha1", Kind: "MCP"}
 
-const resource = "mcps.mcp.airohq.dev"
+const resource = "mcps.mcp.nukind.io"
 
 // tokenScope is the scope of the access token an MCP's address takes.
 const tokenScope = "mcp"

@@ -24,13 +24,13 @@ func TestTenantView(t *testing.T) {
 		{
 			name: "membership regardless of project", args: []string{"tenant", "view", "-n", "unrelated"}, groups: []string{"tenant:acme"}, token: "customer-token", owner: "acme",
 			labels: map[string]string{
-				"solutions.airohq.dev/adlc":       "true",
-				"solutions.airohq.dev/preview":    "true",
-				"capabilities.airohq.dev/agents":  "true",
-				"capabilities.airohq.dev/preview": "pending",
-				"capabilities.airohq.dev/tunnels": "true",
-				"features.airohq.dev/legacy":      "true",
-				"customer":                        "true",
+				"solutions.nukind.io/adlc":       "true",
+				"solutions.nukind.io/preview":    "true",
+				"capabilities.nukind.io/agents":  "true",
+				"capabilities.nukind.io/preview": "pending",
+				"capabilities.nukind.io/tunnels": "true",
+				"features.nukind.io/legacy":      "true",
+				"customer":                       "true",
 			},
 			wantDetails: "SOLUTION STATE adlc enabled preview enabled CAPABILITY STATE agents enabled preview disabled tunnels enabled",
 		},
@@ -41,7 +41,7 @@ func TestTenantView(t *testing.T) {
 		},
 		{
 			name: "capabilities only", args: []string{"tenant", "view", "acme"}, token: "customer-token", owner: "acme",
-			labels:      map[string]string{"capabilities.airohq.dev/agents": "true"},
+			labels:      map[string]string{"capabilities.nukind.io/agents": "true"},
 			wantDetails: "No solution labels. CAPABILITY STATE agents enabled",
 		},
 		{
@@ -144,7 +144,7 @@ func TestTenantCreate(t *testing.T) {
 					}
 					if tt.name == "server preview" {
 						labels := meta["labels"].(map[string]any)
-						if r.URL.Query().Get("dryRun") != "All" || len(labels) != 2 || labels["capabilities.airohq.dev/agents"] != "true" || labels["capabilities.airohq.dev/credentials"] != "true" {
+						if r.URL.Query().Get("dryRun") != "All" || len(labels) != 2 || labels["capabilities.nukind.io/agents"] != "true" || labels["capabilities.nukind.io/credentials"] != "true" {
 							t.Errorf("unexpected preview %v %v", r.URL, labels)
 						}
 					} else if meta["labels"] != nil || r.URL.Query().Has("dryRun") {

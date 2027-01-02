@@ -25,7 +25,7 @@ import (
 )
 
 const tenantLabel = generic.ProjectTenantLabel
-const tenantExtension = "airohq.dev/tenant"
+const tenantExtension = "nukind.io/tenant"
 
 func storedTenant(c *clientcmdapi.Context) (string, error) {
 	if c == nil || c.Extensions[tenantExtension] == nil {

@@ -32,7 +32,7 @@ import (
 // An Agent with this annotation set to "true" is the one nu chat talks to
 // when the project has several and --agent names none. The name is the
 // platform's, not a component's.
-const defaultAnnotation = "airohq.dev/default-agent"
+const defaultAnnotation = "nukind.io/default-agent"
 
 // The address of the agents' API is the key url of this ConfigMap in the
 // project's namespace. The platform puts it there.

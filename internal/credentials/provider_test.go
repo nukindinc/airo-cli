@@ -22,7 +22,7 @@ func TestSetupInstructions(t *testing.T) {
 	p.SetGroupVersionKind(ProviderKind)
 	p.SetName("acme-ai")
 	p.SetUID("internal-id")
-	p.SetLabels(map[string]string{"airohq.dev/tenant": "acme"})
+	p.SetLabels(map[string]string{"nukind.io/tenant": "acme"})
 	status["audience"] = audience
 	status["request"] = p.GetName()
 	r := &unstructured.Unstructured{Object: obj{"spec": obj{"audience": audience}, "status": obj{"conditions": status["conditions"], "setup": obj{"url": "https://example.com/setup/acme-ai"}}}}

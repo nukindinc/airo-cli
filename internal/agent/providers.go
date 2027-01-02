@@ -29,7 +29,7 @@ import (
 	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-const providerLabel = "models.airohq.dev/provider"
+const providerLabel = "models.nukind.io/provider"
 
 func chooseModel(items []unstructured.Unstructured, where, name string, pick choice.Pick) (*unstructured.Unstructured, error) {
 	groups := map[string][]unstructured.Unstructured{}
@@ -61,7 +61,7 @@ func chooseModel(items []unstructured.Unstructured, where, name string, pick cho
 	}
 	candidates := groups[provider]
 	for i := range candidates {
-		if candidates[i].GetAnnotations()["models.airohq.dev/alias"] == "default" {
+		if candidates[i].GetAnnotations()["models.nukind.io/alias"] == "default" {
 			return &candidates[i], nil
 		}
 	}
@@ -71,7 +71,7 @@ func chooseModel(items []unstructured.Unstructured, where, name string, pick cho
 	kind := models.Kind
 	kind.Marker = ""
 	kind.Note = func(o *unstructured.Unstructured) string {
-		return ui.Text(o.GetAnnotations()["airohq.dev/display-name"])
+		return ui.Text(o.GetAnnotations()["nukind.io/display-name"])
 	}
 	return choice.Choose(candidates, kind, provider, "", pick)
 }
@@ -185,7 +185,7 @@ func NewProviderCommand(flags *genericclioptions.ConfigFlags, tenant func() stri
 		p := &unstructured.Unstructured{Object: map[string]any{"spec": spec}}
 		p.SetGroupVersionKind(credentials.ProviderKind)
 		p.SetName(n)
-		p.SetLabels(map[string]string{"airohq.dev/tenant": t})
+		p.SetLabels(map[string]string{"nukind.io/tenant": t})
 		if len(aliases) > 0 {
 			if err := unstructured.SetNestedStringMap(p.Object, aliases, "spec", "aliases"); err != nil {
 				return err

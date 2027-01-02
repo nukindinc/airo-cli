@@ -25,7 +25,7 @@ import (
 const (
 	// TenantLabel names the tenant of a tenant-owned cluster-scoped kind,
 	// such as a Connection (platform ADR-045).
-	TenantLabel = "airohq.dev/tenant"
+	TenantLabel = "nukind.io/tenant"
 	// ProjectTenantLabel names the tenant of a project, as Capsule labels
 	// each Namespace.
 	ProjectTenantLabel = "capsule.clastix.io/tenant"

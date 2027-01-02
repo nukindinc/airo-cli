@@ -189,7 +189,7 @@ func AddBasic(noun *cobra.Command, verbs ...*cobra.Command) {
 }
 
 // mapping asks the cluster which kind the word means. It takes what kubectl
-// takes: tunnel, tunnels, a short name, or tunnels.tunnels.airohq.dev.
+// takes: tunnel, tunnels, a short name, or tunnels.tunnels.nukind.io.
 func mapping(flags *genericclioptions.ConfigFlags, kind string) (*meta.RESTMapping, error) {
 	mapper, err := flags.ToRESTMapper()
 	if err != nil {

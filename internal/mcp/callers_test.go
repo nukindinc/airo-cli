@@ -17,7 +17,7 @@ import (
 // what it says about its service's MCP endpoint.
 func connectorObject(mcp map[string]any) *unstructured.Unstructured {
 	c := &unstructured.Unstructured{}
-	c.SetAPIVersion("airohq.dev/v1alpha1")
+	c.SetAPIVersion("nukind.io/v1alpha1")
 	c.SetKind("Connector")
 	c.SetName("github")
 	if mcp != nil {

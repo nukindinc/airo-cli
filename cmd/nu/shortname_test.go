@@ -18,13 +18,13 @@ func TestShortNamesRunTheOwningCommand(t *testing.T) {
 	discovery.Handle("/api", resourceDiscovery())
 	discovery.Handle("/api/v1", resourceDiscovery())
 	discovery.Handle(testResourceAPI, resourceDiscovery())
-	discovery.HandleFunc("/apis/tunnels.airohq.dev/v1alpha1", func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, `{"kind":"APIResourceList","groupVersion":"tunnels.airohq.dev/v1alpha1","resources":[{"name":"tunnels","singularName":"tunnel","kind":"Tunnel","namespaced":true,"shortNames":["tun"],"verbs":["get","list","delete"]}]}`)
+	discovery.HandleFunc("/apis/tunnels.nukind.io/v1alpha1", func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"kind":"APIResourceList","groupVersion":"tunnels.nukind.io/v1alpha1","resources":[{"name":"tunnels","singularName":"tunnel","kind":"Tunnel","namespaced":true,"shortNames":["tun"],"verbs":["get","list","delete"]}]}`)
 	})
 	discovery.HandleFunc("/apis", func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"kind":"APIGroupList","apiVersion":"v1","groups":[`+
 			`{"name":"example.test","versions":[{"groupVersion":"example.test/v1","version":"v1"}],"preferredVersion":{"groupVersion":"example.test/v1","version":"v1"}},`+
-			`{"name":"tunnels.airohq.dev","versions":[{"groupVersion":"tunnels.airohq.dev/v1alpha1","version":"v1alpha1"}],"preferredVersion":{"groupVersion":"tunnels.airohq.dev/v1alpha1","version":"v1alpha1"}}]}`)
+			`{"name":"tunnels.nukind.io","versions":[{"groupVersion":"tunnels.nukind.io/v1alpha1","version":"v1alpha1"}],"preferredVersion":{"groupVersion":"tunnels.nukind.io/v1alpha1","version":"v1alpha1"}}]}`)
 	})
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -45,16 +45,16 @@ func TestShortNamesRunTheOwningCommand(t *testing.T) {
 	}{
 		{"short name", []string{"tun", "-h"}, []string{"nu tunnel PORT|HOST:PORT", "Tunnel Commands:"}, "is a kind the cluster serves"},
 		{"short name and verb", []string{"tun", "create", "--help"}, []string{"nu tunnel create"}, "is a kind the cluster serves"},
-		{"qualified name", []string{"tunnels.tunnels.airohq.dev", "-h"}, []string{"nu tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
+		{"qualified name", []string{"tunnels.tunnels.nukind.io", "-h"}, []string{"nu tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
 		{"flags first", []string{"--project", "tun", "tun", "-h"}, []string{"nu tunnel PORT|HOST:PORT"}, "is a kind the cluster serves"},
 		{"kind without a command", []string{"wd", "-h"}, []string{"Widget is a kind the cluster serves"}, "Tunnel Commands:"},
 		{"help names the cluster's short names", []string{"tunnel", "-h"}, []string{"Aliases:\n  tunnel, tunnels, tun\n"}, "is a kind"},
 		{"api-resources", []string{"api-resources"}, []string{
-			"NAME         SHORTNAMES   COMMAND     APIVERSION                    IN PROJECT   KIND\n",
-			"tunnels      tun          nu tunnel   tunnels.airohq.dev/v1alpha1   true         Tunnel\n",
-			"widgets      wd                       example.test/v1               true         Widget\n",
+			"NAME         SHORTNAMES   COMMAND     APIVERSION                   IN PROJECT   KIND\n",
+			"tunnels      tun          nu tunnel   tunnels.nukind.io/v1alpha1   true         Tunnel\n",
+			"widgets      wd                       example.test/v1              true         Widget\n",
 			// An Agent of another group is not nu agent's.
-			"agents                                example.test/v1               true         Agent\n",
+			"agents                                example.test/v1              true         Agent\n",
 		}, "nu agent"},
 		{"explain completes kinds", []string{"__completeNoDesc", "explain", "wid"}, []string{"widget\n", "widgets\n"}, "tunnels"},
 		{"completion after a short name", []string{"__completeNoDesc", "tun", "cr"}, []string{"create\n"}, "is a kind"},

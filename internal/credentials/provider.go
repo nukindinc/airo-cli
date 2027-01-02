@@ -25,7 +25,7 @@ import (
 	"github.com/nukindinc/nu-cli/internal/wizard"
 )
 
-var ProviderKind = schema.GroupVersionKind{Group: "models.airohq.dev", Version: "v1alpha1", Kind: "Provider"}
+var ProviderKind = schema.GroupVersionKind{Group: "models.nukind.io", Version: "v1alpha1", Kind: "Provider"}
 var providers = ProviderKind.GroupVersion().WithResource("providers")
 
 func ProviderSetup(flags *genericclioptions.ConfigFlags, tenant func() string) *cobra.Command {

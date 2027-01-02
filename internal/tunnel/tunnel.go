@@ -35,7 +35,7 @@ import (
 // The kind behind nu tunnel, named only here: an Nu-owned kind is planned
 // to replace it. The CLI reads it as unstructured and uses only the fields it
 // needs, so it depends on the cluster's API and on no component's Go types.
-var tunnelGVK = schema.GroupVersionKind{Group: "tunnels.airohq.dev", Version: "v1alpha1", Kind: "Tunnel"}
+var tunnelGVK = schema.GroupVersionKind{Group: "tunnels.nukind.io", Version: "v1alpha1", Kind: "Tunnel"}
 
 const callerAuthNone = "none"
 

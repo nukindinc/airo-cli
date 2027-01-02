@@ -35,14 +35,14 @@ import (
 // cluster's API and on no component's Go types (connection-operator API
 // v1alpha1). Another group serves a kind named Connection too, so the
 // generic verbs name the resource with its group.
-var connectionGVK = schema.GroupVersionKind{Group: "airohq.dev", Version: "v1alpha1", Kind: "Connection"}
+var connectionGVK = schema.GroupVersionKind{Group: "nukind.io", Version: "v1alpha1", Kind: "Connection"}
 
-const resource = "connections.airohq.dev"
+const resource = "connections.nukind.io"
 
 // tenantLabel names a Connection's tenant. A Connection is cluster-scoped,
 // and the platform admits one only with this label and a name that starts
 // with the tenant's name and a hyphen.
-const tenantLabel = "airohq.dev/tenant"
+const tenantLabel = "nukind.io/tenant"
 
 // Reasons of the Ready condition (connection-operator API v1alpha1).
 const (

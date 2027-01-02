@@ -115,7 +115,7 @@ tunnel 3000` serves a local port. A bare `nu agent` shows its resource commands.
   returns an error.
 - **A missing choice is resolved in the cluster, then by asking.** With no
   `--agent`, `nu chat` takes the project's only agent, then the one marked
-  as default with the annotation `airohq.dev/default-agent: "true"`, then
+  as default with the annotation `nukind.io/default-agent: "true"`, then
   shows a picker. Where nobody can answer, such as in a script, it stops and
   lists the names. The agent creation wizard asks for the model
   before the harness unless the user names a harness or can skip the model.
@@ -124,7 +124,7 @@ tunnel 3000` serves a local port. A bare `nu agent` shows its resource commands.
   Scripts use the only choice or the annotated default.
 - **A default is an annotation on the resource, and the newest default
   wins.** Wherever a kind can be marked as the default, the mark is an
-  annotation `airohq.dev/default-<noun>: "true"`, never a reserved name such
+  annotation `nukind.io/default-<noun>: "true"`, never a reserved name such
   as `default`. When several resources have it, the command takes the one
   created last, as Kubernetes does with the default StorageClass, and the
   name decides between two of the same second. It never stops because of
@@ -186,7 +186,7 @@ tunnel 3000` serves a local port. A bare `nu agent` shows its resource commands.
   belongs to another tenant and keeps what belongs to none: a namespaced
   object belongs to its project's tenant (`capsule.clastix.io/tenant` on the
   Namespace), and a cluster-scoped one to the tenant its label names
-  (`airohq.dev/tenant`, the platform's rule for tenant-owned kinds). The
+  (`nukind.io/tenant`, the platform's rule for tenant-owned kinds). The
   rule names no kind, so a new tenant-owned kind needs no new nu. It
   filters the API's responses in `internal/generic`, so every output format
   shows the same objects. `-A`, `--all-projects`, lists every project of the
@@ -283,7 +283,7 @@ tunnel 3000` serves a local port. A bare `nu agent` shows its resource commands.
 
 **A command behind a Tenant capability or solution says so before anything
 else.** A tenant turns on features with the labels
-`capabilities.airohq.dev/<name>` and `solutions.airohq.dev/<name>`, which
+`capabilities.nukind.io/<name>` and `solutions.nukind.io/<name>`, which
 `nu tenant` lists. A command, or a flag such as `nu agent create
 --local`, that only works with some of them names all of them:
 

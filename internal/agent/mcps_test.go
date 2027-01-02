@@ -20,7 +20,7 @@ import (
 
 // The MCP kind as the cluster serves it. internal/mcp names it for the
 // commands, and a test builds the objects it reads.
-var testMCPGVK = schema.GroupVersionKind{Group: "mcp.airohq.dev", Version: "v1alpha1", Kind: "MCP"}
+var testMCPGVK = schema.GroupVersionKind{Group: "mcp.nukind.io", Version: "v1alpha1", Kind: "MCP"}
 
 // projectMCP is an MCP of the project on the Connection acme-github, ready
 // or waiting for its Connection.

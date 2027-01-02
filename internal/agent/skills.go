@@ -39,7 +39,7 @@ import (
 // was asked for by name, such as a branch, when it was not the default. The
 // Agent holds only the pinned commit, and upgrade resolves this version
 // again. The name is the platform's, not a component's.
-const skillVersionsAnnotation = "airohq.dev/skill-versions"
+const skillVersionsAnnotation = "nukind.io/skill-versions"
 
 var resolver = skill.Resolver{Client: &http.Client{Timeout: 30 * time.Second}}
 

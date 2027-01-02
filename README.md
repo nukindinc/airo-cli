@@ -326,7 +326,7 @@ tunnels     disabled
 ```
 
 Each table lists its Tenant labels in alphabetical order. Solutions use
-`solutions.airohq.dev/<name>` and capabilities use `capabilities.airohq.dev/<name>`.
+`solutions.nukind.io/<name>` and capabilities use `capabilities.nukind.io/<name>`.
 A value of `"true"` shows as enabled. Any other value shows as disabled.
 
 ## Resources
@@ -362,7 +362,7 @@ your version stays in a temporary file. `-o json` edits JSON instead, and
 may read all of them, and the platform answers a list with every one's
 objects. `list`, and `get` without a name, show only what belongs to the
 selected tenant: a namespaced object in one of its projects, and a
-cluster-scoped object whose `airohq.dev/tenant` label names it, or that no
+cluster-scoped object whose `nukind.io/tenant` label names it, or that no
 tenant owns. `-A` (`--all-projects`, or kubectl's `--all-namespaces`) lists
 every project of the tenant, with a `PROJECT` column. `-T`
 (`--all-tenants`) lists every tenant you may read, with a `TENANT` column;
@@ -374,8 +374,8 @@ as kubectl does.
 nu agent list                    # in your project
 nu agent list -A                 # in every project of your tenant
 nu agent list -A -T              # in every project of every tenant
-nu connections.airohq.dev list   # your tenant's connections
-nu connections.airohq.dev list -T  # every tenant's, with a TENANT column
+nu connections.nukind.io list   # your tenant's connections
+nu connections.nukind.io list -T  # every tenant's, with a TENANT column
 nu agent get my-agent            # one row
 nu agent get my-agent -o yaml    # the whole resource, or -o json
 nu agent describe my-agent       # details and related events
@@ -399,7 +399,7 @@ agent list`, and the same holds for `nu sessions` and `nu tunnels`.
 `agents.api.kagent.dev` when two groups have the same kind or a resource
 shares a name with an Nu command. The short names come from the cluster,
 as for kubectl: `nu mc list` lists ModelConfigs. A name of a kind that
-has a nu command runs that command, so `nu tunnels.tunnels.airohq.dev
+has a nu command runs that command, so `nu tunnels.tunnels.nukind.io
 list` is `nu tunnel list`, and so is a short name the Tunnel kind gets.
 `nu api-resources` lists every kind with its short names and the nu
 command that owns it, and a command's help names its kind's short names:
@@ -432,7 +432,7 @@ learn what a command means in Kubernetes terms:
 ```console
 $ nu agent create laptop --local --prompt "You code." --dry-run=server
 agent.api.kagent.dev/laptop created (server dry run)
-tunnel.tunnels.airohq.dev/laptop created (server dry run)
+tunnel.tunnels.nukind.io/laptop created (server dry run)
 egresspolicy.api.kagent.dev/laptop created (server dry run)
 role.rbac.authorization.k8s.io/nucli-local-call-0b047738-… created (server dry run)
 rolebinding.rbac.authorization.k8s.io/laptop created (server dry run)
@@ -542,7 +542,7 @@ Use `nu session view` with the session ID to check how the turn ended.
 the first that applies:
 
 1. The project's only Agent.
-2. The Agent with the annotation `airohq.dev/default-agent: "true"`. When
+2. The Agent with the annotation `nukind.io/default-agent: "true"`. When
    several have it, the one created last: mark your own agent to use it in
    place of the platform's `assistant`.
 3. The one you choose inline on a terminal. Use the arrows or type to filter
@@ -754,9 +754,9 @@ Only models with current `Accepted=True` and `ResolvedRefs=True` conditions
 are available. Pass `--model` to see why a specific model is unavailable.
 With `--wait`, the CLI also reports compatibility failures from the controller.
 
-On a custom Harness, set the annotation `models.airohq.dev/api-formats`
+On a custom Harness, set the annotation `models.nukind.io/api-formats`
 to a comma-separated list such as `messages,responses`. The CLI compares
-it with `models.airohq.dev/api-format` on each ModelConfig. If either
+it with `models.nukind.io/api-format` on each ModelConfig. If either
 annotation is absent or blank, the choice stays available. A match does
 not guarantee the model supports every feature the agent needs.
 
@@ -769,8 +769,8 @@ checklist with each MCP's Connection and tools. An MCP that agents cannot
 use is shown as not available, with the reason, and cannot be checked.
 
 In scripts, supply a name and `--prompt` or `--prompt-file`. For projects without Providers, an omitted harness or required model uses the project's only
-choice or its annotated default (`airohq.dev/default-harness: "true"` or
-`airohq.dev/default-model: "true"`). The newest default wins. If the choice
+choice or its annotated default (`nukind.io/default-harness: "true"` or
+`nukind.io/default-model: "true"`). The newest default wins. If the choice
 is ambiguous, the command lists the names and the flag to pass.
 
 **The Agent has only the fields the flags set:**
@@ -1025,7 +1025,7 @@ repository's name. The verbs take the aliases of `npx skills` too: `ls`,
 tag to its commit, and an image tag to its digest, before it writes the
 Agent. Without a version, a skill follows the default branch, or the image
 tag `latest`. The version asked for is kept in the annotation
-`airohq.dev/skill-versions`, and `upgrade` resolves it again: a branch moves
+`nukind.io/skill-versions`, and `upgrade` resolves it again: a branch moves
 to its newest commit, while a tag or a commit stays. `--version` picks
 another branch, tag, commit, image tag or digest, and later upgrades follow
 it. Each change waits until the agent is ready again.
@@ -1056,7 +1056,7 @@ nu agent serve --name demo
 
 Ctrl-C deletes the temporary Agent. Kubernetes then deletes its relay.
 Running `nu agent delete NAME` triggers the same cascade. While serving,
-the CLI renews the Agent's `airohq.dev/expires` annotation every five minutes.
+the CLI renews the Agent's `nukind.io/expires` annotation every five minutes.
 If the process dies, the janitor can delete the Agent 15 minutes after the
 last renewal. Automatic Agent expiry requires the platform janitor to monitor
 `agents.api.kagent.dev`. Several people can serve temporary Agents in one
@@ -1355,12 +1355,12 @@ Tunnel it creates has only the fields the flags set, and an expiry:
 
 ```sh
 kubectl apply -f - <<EOF
-apiVersion: tunnels.airohq.dev/v1alpha1
+apiVersion: tunnels.nukind.io/v1alpha1
 kind: Tunnel
 metadata:
   name: sam-3000
   annotations:
-    airohq.dev/expires: "2026-11-16T12:15:00Z"   # 15 minutes ahead
+    nukind.io/expires: "2026-11-16T12:15:00Z"   # 15 minutes ahead
 spec:
   public: true
   callerAuth: none
@@ -1443,12 +1443,12 @@ and the tenant's label:
 
 ```sh
 nu apply -f - <<EOF
-apiVersion: airohq.dev/v1alpha1
+apiVersion: nukind.io/v1alpha1
 kind: Connection
 metadata:
   name: acme-slack
   labels:
-    airohq.dev/tenant: acme
+    nukind.io/tenant: acme
 spec:
   connectorRef:
     name: slack
@@ -1484,7 +1484,7 @@ Connection acme-slack
   account:   Acme
 ```
 
-`nu connection` names the kind `connections.airohq.dev`, because another
+`nu connection` names the kind `connections.nukind.io`, because another
 group serves a kind named Connection too.
 
 ## Trigger

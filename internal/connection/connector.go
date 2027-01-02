@@ -22,9 +22,9 @@ import (
 // app, named only here (connection-operator API v1alpha1). It is
 // cluster-scoped: whoever runs the platform creates Connectors, and every
 // tenant may use them.
-var connectorGVK = schema.GroupVersionKind{Group: "airohq.dev", Version: "v1alpha1", Kind: "Connector"}
+var connectorGVK = schema.GroupVersionKind{Group: "nukind.io", Version: "v1alpha1", Kind: "Connector"}
 
-const connectorResource = "connectors.airohq.dev"
+const connectorResource = "connectors.nukind.io"
 
 // Connector is what a client reads of a Connector. The operator publishes
 // what the connector offers in its status; clients build their choices from
