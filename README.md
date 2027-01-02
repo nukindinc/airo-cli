@@ -68,19 +68,6 @@ The binaries are also on the [releases](https://github.com/nukindinc/nu-cli/rele
 go install github.com/nukindinc/nu-cli/cmd/nu@main
 ```
 
-**`nu` was named `airo` up to v0.40.0.** To move an installation over, remove
-the MCPs it installed, replace the binary and sign in again:
-
-```sh
-airo mcp uninstall NAME      # each MCP that `airo mcp list` shows as installed
-brew uninstall airo
-brew install nukindinc/tap/nu
-nu login                     # rewrites the kubeconfig to run nu
-```
-
-`nu login` reads the sign-in settings already in your kubeconfig, so it needs
-no flags. Install the MCPs again with `nu mcp install`.
-
 ## Sign in
 
 **`nu login` signs you in through the browser.** The first time, pass where
@@ -1783,8 +1770,8 @@ binaries on the GitHub release and updates the cask in
 [nukindinc/homebrew-tap](https://github.com/nukindinc/homebrew-tap). A tag with a
 suffix, such as `v0.2.0-rc.1`, becomes a pre-release and leaves Homebrew as it
 is. The workflow pushes the cask with the repository secret
-`HOMEBREW_TAP_DEPLOY_KEY`, the private half of the deploy key `airo-cli
-release` on the tap. To rotate it, add a new deploy key with write access
+`HOMEBREW_TAP_DEPLOY_KEY`, the private half of a deploy key
+of the tap. To rotate it, add a new deploy key with write access
 there, replace the secret, and delete the old key.
 
 ## License
