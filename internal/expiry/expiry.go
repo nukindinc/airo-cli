@@ -13,7 +13,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-const Annotation = "airohq.dev/expires"
+const Annotation = "nukind.io/expires"
 const lifetime = 15 * time.Minute
 
 // Deadline returns the expiry to put on a resource at creation or renewal.

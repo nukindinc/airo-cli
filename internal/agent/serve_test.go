@@ -141,7 +141,7 @@ func TestAgentTunnel(t *testing.T) {
 		{"public", map[string]any{"public": true}, false}, {"unknown", map[string]any{"callerAuth": "future"}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := resource(schema.GroupVersionKind{Group: "tunnels.airohq.dev", Version: "v1alpha1", Kind: "Tunnel"}, "work", tc.spec)
+			obj := resource(schema.GroupVersionKind{Group: "tunnels.nukind.io", Version: "v1alpha1", Kind: "Tunnel"}, "work", tc.spec)
 			obj.SetUID("uid")
 			obj.Object["status"] = map[string]any{"callerURL": origin, "clientURL": "https://work.example"}
 			c := fake.NewClientBuilder().WithObjects(a, h, obj).Build()
@@ -422,7 +422,7 @@ func TestLocalAgentReconnectsOnlyToItsOwnedRelay(t *testing.T) {
 	a.SetUID("agent-uid")
 	h := resource(harnessGVK, name, map[string]any{"env": []any{map[string]any{"name": "REMOTE_HARNESS_URL", "value": origin}}})
 	policy := resource(egressPolicyGVK, name, nil)
-	tun := resource(schema.GroupVersionKind{Group: "tunnels.airohq.dev", Version: "v1alpha1", Kind: "Tunnel"}, name, map[string]any{})
+	tun := resource(schema.GroupVersionKind{Group: "tunnels.nukind.io", Version: "v1alpha1", Kind: "Tunnel"}, name, map[string]any{})
 	tun.SetUID("tunnel-uid")
 	tun.Object["status"] = map[string]any{"callerURL": origin, "clientURL": "https://relay.example"}
 	for _, obj := range []*unstructured.Unstructured{h, policy, tun} {

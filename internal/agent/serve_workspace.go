@@ -18,10 +18,10 @@ import (
 )
 
 const (
-	workspaceOwner      = "airohq.dev/temporary-workspace"
-	workspaceScopeLabel = "airohq.dev/workspace-scope"
-	workspaceAgent      = "airohq.dev/agent-name"
-	workspaceUID        = "airohq.dev/agent-uid"
+	workspaceOwner      = "nukind.io/temporary-workspace"
+	workspaceScopeLabel = "nukind.io/workspace-scope"
+	workspaceAgent      = "nukind.io/agent-name"
+	workspaceUID        = "nukind.io/agent-uid"
 )
 
 // A serving process owns one volume across all its turns and idle worker restarts.

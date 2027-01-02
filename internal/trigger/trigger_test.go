@@ -47,7 +47,7 @@ func preset(name, description, filter, message, create string) map[string]any {
 
 // connector is a Connector with the presets connection-operator publishes.
 func connector(name string, presets ...map[string]any) *unstructured.Unstructured {
-	c := object("airohq.dev/v1alpha1", "Connector", "", name)
+	c := object("nukind.io/v1alpha1", "Connector", "", name)
 	c.Object["spec"] = map[string]any{"type": name}
 	var ps []any
 	for _, p := range presets {
@@ -68,8 +68,8 @@ func slackConnector() *unstructured.Unstructured {
 }
 
 func connectionOf(tenant, name, connector string) *unstructured.Unstructured {
-	c := object("airohq.dev/v1alpha1", "Connection", "", name)
-	c.SetLabels(map[string]string{"airohq.dev/tenant": tenant})
+	c := object("nukind.io/v1alpha1", "Connection", "", name)
+	c.SetLabels(map[string]string{"nukind.io/tenant": tenant})
 	c.Object["spec"] = map[string]any{"connectorRef": map[string]any{"name": connector}}
 	c.Object["status"] = map[string]any{
 		"account":    map[string]any{"name": "Acme"},
@@ -107,7 +107,7 @@ var readyTrue = map[string]any{"type": "Ready", "status": "True", "reason": "Rea
 
 func trigger(t *testing.T, c client.Client, name string) map[string]any {
 	t.Helper()
-	tr := object("triggers.airohq.dev/v1alpha1", "Trigger", "acme-web", name)
+	tr := object("triggers.nukind.io/v1alpha1", "Trigger", "acme-web", name)
 	if err := c.Get(t.Context(), client.ObjectKeyFromObject(tr), tr); err != nil {
 		t.Fatal(err)
 	}
@@ -225,13 +225,13 @@ func TestCreateRefusesUnofferedEventsAndReply(t *testing.T) {
 
 // An existing Trigger fails the command, and removes what it made first.
 func TestCreateExistingCleansUp(t *testing.T) {
-	existing := object("triggers.airohq.dev/v1alpha1", "Trigger", "acme-web", "a-thread")
+	existing := object("triggers.nukind.io/v1alpha1", "Trigger", "acme-web", "a-thread")
 	c := cluster(readyTrue, slackConnection("acme", "acme-slack"), agentObject("assistant"), existing)
 	err := create(t.Context(), &bytes.Buffer{}, c, nil, "acme", "acme-web", "a", options{on: []string{"mention", "thread"}})
 	if err == nil || !strings.Contains(err.Error(), "nu trigger delete a-thread") {
 		t.Fatalf("err = %v", err)
 	}
-	tr := object("triggers.airohq.dev/v1alpha1", "Trigger", "acme-web", "a-mention")
+	tr := object("triggers.nukind.io/v1alpha1", "Trigger", "acme-web", "a-mention")
 	if err := c.Get(t.Context(), client.ObjectKeyFromObject(tr), tr); !apierrors.IsNotFound(err) {
 		t.Errorf("a-mention stays: %v", err)
 	}

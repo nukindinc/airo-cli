@@ -19,7 +19,7 @@ func TestChooseModel(t *testing.T) {
 		o.SetName(name)
 		o.SetLabels(map[string]string{providerLabel: name[:1]})
 		if name == "a-default" {
-			o.SetAnnotations(map[string]string{"models.airohq.dev/alias": "default"})
+			o.SetAnnotations(map[string]string{"models.nukind.io/alias": "default"})
 		}
 		items = append(items, o)
 	}
@@ -71,12 +71,12 @@ func TestProviderSchema(t *testing.T) {
 		{"Unrelated", nil},
 	} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path != "/openapi/v3/apis/models.airohq.dev/v1alpha1" {
+			if r.URL.Path != "/openapi/v3/apis/models.nukind.io/v1alpha1" {
 				t.Errorf("path %s", r.URL.Path)
 			}
 			w.Header().Set("Content-Type", "application/json")
 			fmt.Fprintf(w, `{"components":{"schemas":{"example":{
- "x-kubernetes-group-version-kind":[{"group":"models.airohq.dev","version":"v1alpha1","kind":%q}],
+ "x-kubernetes-group-version-kind":[{"group":"models.nukind.io","version":"v1alpha1","kind":%q}],
  "properties":{"spec":{"properties":{"type":{"enum":["Example","OpenAI"]}}}}
  }}}}`, tc.kind)
 		}))

@@ -249,10 +249,10 @@ func showTenant(ctx context.Context, out io.Writer, flags *genericclioptions.Con
 	if _, err := fmt.Fprintf(out, "Tenant: %s\n", name); err != nil {
 		return err
 	}
-	if err := writeTenantLabels(out, labels, "solutions.airohq.dev/", "solution"); err != nil {
+	if err := writeTenantLabels(out, labels, "solutions.nukind.io/", "solution"); err != nil {
 		return err
 	}
-	return writeTenantLabels(out, labels, "capabilities.airohq.dev/", "capability")
+	return writeTenantLabels(out, labels, "capabilities.nukind.io/", "capability")
 }
 
 func writeTenantLabels(out io.Writer, labels map[string]string, prefix, kind string) error {

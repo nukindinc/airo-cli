@@ -46,7 +46,7 @@ func newTenantCreate(flags *genericclioptions.ConfigFlags) *cobra.Command {
 			}
 			labels := map[string]string{}
 			for _, capability := range caps {
-				labels["capabilities.airohq.dev/"+capability] = "true"
+				labels["capabilities.nukind.io/"+capability] = "true"
 			}
 			tenant.SetLabels(labels)
 		}

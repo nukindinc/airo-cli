@@ -36,9 +36,9 @@ import (
 // The kind behind nu trigger, named only here. The CLI reads it as
 // unstructured and uses only the fields it needs (trigger-operator API
 // v1alpha1).
-var triggerGVK = schema.GroupVersionKind{Group: "triggers.airohq.dev", Version: "v1alpha1", Kind: "Trigger"}
+var triggerGVK = schema.GroupVersionKind{Group: "triggers.nukind.io", Version: "v1alpha1", Kind: "Trigger"}
 
-const resource = "triggers.triggers.airohq.dev"
+const resource = "triggers.triggers.nukind.io"
 
 // What --wait knows of a Trigger's Ready reasons (trigger-operator API
 // v1alpha1). A refused Trigger needs a change; a blocked one waits for its

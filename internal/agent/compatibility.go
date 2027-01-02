@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	modelFormat    = "models.airohq.dev/api-format"
-	harnessFormats = "models.airohq.dev/api-formats"
+	modelFormat    = "models.nukind.io/api-format"
+	harnessFormats = "models.nukind.io/api-formats"
 )
 
 func modelValidation(m *unstructured.Unstructured) error {

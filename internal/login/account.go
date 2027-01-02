@@ -20,7 +20,7 @@ import (
 
 // lastContextExtension on a user entry names the context the account was
 // last in, so switching to the account returns there.
-const lastContextExtension = "airohq.dev/last-context"
+const lastContextExtension = "nukind.io/last-context"
 
 // accountName reads who signed in from an ID token: the email address, or
 // the issuer's user ID when the token carries none.

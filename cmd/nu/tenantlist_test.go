@@ -27,8 +27,8 @@ func TestListsKeepToTheTenant(t *testing.T) {
 		{"namespace": "acme-platform", "name": "hidden-agent"},
 	}
 	links := []map[string]any{
-		{"name": "acme-slack", "labels": map[string]string{"airohq.dev/tenant": "acme"}},
-		{"name": "beta-slack", "labels": map[string]string{"airohq.dev/tenant": "beta"}},
+		{"name": "acme-slack", "labels": map[string]string{"nukind.io/tenant": "acme"}},
+		{"name": "beta-slack", "labels": map[string]string{"nukind.io/tenant": "beta"}},
 		{"name": "shared"},
 	}
 	discovery := resourceDiscovery()
@@ -69,7 +69,7 @@ func TestListsKeepToTheTenant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Contexts["customer"].Extensions = map[string]runtime.Object{"airohq.dev/tenant": &runtime.Unknown{Raw: []byte(`"acme"`)}}
+	cfg.Contexts["customer"].Extensions = map[string]runtime.Object{"nukind.io/tenant": &runtime.Unknown{Raw: []byte(`"acme"`)}}
 	if err := clientcmd.WriteToFile(*cfg, config); err != nil {
 		t.Fatal(err)
 	}
